@@ -2,8 +2,10 @@ import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 
 // Load the .env file from the repo root. Works from src/ and dist/.
-// On Render there is no .env file and the vars come from the dashboard.
-config({ path: fileURLToPath(new URL("../../.env", import.meta.url)), quiet: true });
+// Skipped when DATABASE_URL is already set, for example on Render or in tests.
+if (!process.env.DATABASE_URL) {
+  config({ path: fileURLToPath(new URL("../../.env", import.meta.url)), quiet: true });
+}
 
 function required(name: string): string {
   const value = process.env[name];
@@ -18,4 +20,5 @@ export const env = {
   databaseUrl: required("DATABASE_URL"),
   jwtSecret: required("JWT_SECRET"),
   jwtExpiresIn: "8h",
+  visitorTokenExpiresIn: "30d",
 };

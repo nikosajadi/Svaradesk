@@ -20,15 +20,19 @@ declare global {
   }
 }
 
+// Operator and visitor tokens use the same secret, so the audience keeps them apart
+const OPERATOR_AUDIENCE = "operator";
+
 export function signToken(info: AuthInfo): string {
   return jwt.sign({ tenantId: info.tenantId, role: info.role }, env.jwtSecret, {
     subject: info.operatorId,
+    audience: OPERATOR_AUDIENCE,
     expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"],
   });
 }
 
 function verifyToken(token: string): AuthInfo {
-  const payload = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"] });
+  const payload = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"], audience: OPERATOR_AUDIENCE });
   if (typeof payload === "string" || !payload.sub || typeof payload.tenantId !== "string") {
     throw new Error("Bad token payload");
   }

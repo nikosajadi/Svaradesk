@@ -17,6 +17,7 @@ import {
   tenantSettingsBody,
   widgetConfig,
   widgetHeaders,
+  widgetMessageList,
   widgetVisitorHeaders,
 } from "@svaradesk/shared";
 
@@ -93,9 +94,9 @@ export const openApiDocument = createDocument({
     "/api/widget/conversations/{id}/messages": {
       get: {
         tags: ["Widget"],
-        summary: "Messages of the visitor's conversation",
+        summary: "Messages and status of the visitor's conversation",
         requestParams: { header: widgetVisitorHeaders, path: idParams },
-        responses: { "200": ok(messageList), "401": err("Unknown public key"), "404": err("Not found") },
+        responses: { "200": ok(widgetMessageList), "401": err("Unknown public key"), "404": err("Not found") },
       },
     },
 

@@ -2,7 +2,7 @@
 
 Svaradesk is a real-time customer support platform for many businesses at once. Each business gets a chat widget for its website, an operator panel, and a chatbot that can hand the chat over to a human.
 
-This is a work in progress. Right now there is the REST API with operator login, the database models and API docs. The panel, widget and live chat come next.
+This is a work in progress. Right now there is the REST API with operator login, API docs, and the chat widget with a simple FAQ bot. The operator panel comes next.
 
 ## Tech stack
 
@@ -12,16 +12,16 @@ This is a work in progress. Right now there is the REST API with operator login,
 - Validation and API docs: Zod, OpenAPI, Swagger UI
 - Auth: JWT and bcrypt
 - Panel and demo sites: Next.js, Tailwind, built as static files
-- Widget: React, Vite
+- Widget: React, Vite, Tailwind, Socket.IO client
 - Tests: Vitest, Supertest
 - Hosting: one free Render service. The server also serves the panel and demo sites.
 
 ## Project layout
 
-- `server` - the API
+- `server` - the API, Socket.IO and the FAQ bot
 - `shared` - Zod schemas and types used by more than one package
 - `panel` - operator panel (not started)
-- `widget` - chat widget (not started)
+- `widget` - chat widget: `widget.js` and the chat page shown in an iframe
 - `demo-sites` - two demo shops, Brisvik and Kafé Liyan (not started)
 
 ## Run locally
@@ -58,12 +58,22 @@ Open http://localhost:3000/api/docs to try the API. Log in with one of the demo 
 
 All of them use the password from `SEED_PASSWORD`.
 
+To try the widget, open http://localhost:3000/widget/test.html. It's a plain page with some ugly CSS, to show that the site's styles don't reach the chat. If you change widget code, run `npm run watch -w widget` in a second terminal.
+
 To run the production build:
 
 ```bash
 npm run build
 npm start
 ```
+
+## Add the widget to a site
+
+```html
+<script src="https://your-server/widget.js" data-key="pk_brisvik_demo" async></script>
+```
+
+`data-key` is the tenant's public key. The script draws a chat bubble and opens the chat in an iframe. The conversation is kept in the browser, so it continues after a page refresh. If the bot can't answer, the chat waits for a human.
 
 ## Tests
 

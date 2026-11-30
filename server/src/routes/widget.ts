@@ -4,6 +4,7 @@ import { idParams, widgetHeaders, widgetVisitorHeaders } from "@svaradesk/shared
 import { prisma } from "../db.js";
 import { HttpError, notFound } from "../lib/http.js";
 import { conversationSelect, messageSelect } from "../lib/select.js";
+import { signVisitorToken } from "../lib/visitor-token.js";
 
 // Public routes for the chat widget. The tenant is found by its public key.
 export const widgetRouter = Router();
@@ -21,7 +22,8 @@ widgetRouter.get("/widget/config", async (req, res) => {
   res.json({ name: tenant.name, color: tenant.color, welcomeText: tenant.welcomeText });
 });
 
-// Start a conversation. The visitor id works like a password for this chat.
+// Start a conversation. The visitor id works like a password for this chat,
+// and the visitor token is used to connect to the /visitor socket namespace.
 widgetRouter.post("/widget/conversations", async (req, res) => {
   const tenant = await tenantFromKey(req);
   const visitorId = randomUUID();
@@ -30,7 +32,8 @@ widgetRouter.post("/widget/conversations", async (req, res) => {
     data: { tenantId: tenant.id, visitorId },
     select: conversationSelect,
   });
-  res.status(201).json({ conversation, visitorId });
+  const visitorToken = signVisitorToken({ visitorId, conversationId: conversation.id, tenantId: tenant.id });
+  res.status(201).json({ conversation, visitorId, visitorToken });
 });
 
 // Messages of the visitor's own conversation
@@ -41,7 +44,7 @@ widgetRouter.get("/widget/conversations/:id/messages", async (req, res) => {
 
   const conversation = await prisma.conversation.findFirst({
     where: { id, tenantId: tenant.id, visitorId },
-    select: { id: true },
+    select: { id: true, status: true },
   });
   if (!conversation) throw notFound();
 
@@ -50,5 +53,5 @@ widgetRouter.get("/widget/conversations/:id/messages", async (req, res) => {
     orderBy: { createdAt: "asc" },
     select: messageSelect,
   });
-  res.json({ items });
+  res.json({ items, status: conversation.status });
 });

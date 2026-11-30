@@ -28,6 +28,16 @@ describe("widget routes", () => {
     expect(res.status).toBe(201);
     expect(res.body.conversation.status).toBe("bot");
     expect(res.body.visitorId).toEqual(expect.any(String));
+    expect(res.body.visitorToken).toEqual(expect.any(String));
+  });
+
+  it("serves widget.js and the chat page", async () => {
+    const loader = await request(app).get("/widget.js");
+    expect(loader.status).toBe(200);
+    expect(loader.text).toContain("data-key");
+
+    const frame = await request(app).get("/widget/frame.html");
+    expect(frame.status).toBe(200);
   });
 
   it("returns messages to the visitor who owns the conversation", async () => {

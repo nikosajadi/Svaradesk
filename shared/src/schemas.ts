@@ -110,6 +110,11 @@ export const message = z
 
 export const messageList = z.object({ items: z.array(message) }).meta({ id: "MessageList" });
 
+// The widget also needs the status, to show when it's waiting for a person
+export const widgetMessageList = messageList
+  .extend({ status: conversationStatus })
+  .meta({ id: "WidgetMessageList" });
+
 export const conversationListQuery = z.object({
   status: conversationStatus.optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -147,6 +152,7 @@ export const createConversationResponse = z
   .object({
     conversation,
     visitorId: z.string(),
+    visitorToken: z.string().meta({ description: "Token for the /visitor Socket.IO namespace" }),
   })
   .meta({ id: "CreateConversationResponse" });
 
@@ -181,6 +187,8 @@ export type MeResponse = z.infer<typeof meResponse>;
 export type Conversation = z.infer<typeof conversation>;
 export type Message = z.infer<typeof message>;
 export type ConversationList = z.infer<typeof conversationList>;
+export type WidgetMessageList = z.infer<typeof widgetMessageList>;
 export type WidgetConfig = z.infer<typeof widgetConfig>;
+export type CreateConversationResponse = z.infer<typeof createConversationResponse>;
 export type KnowledgeItem = z.infer<typeof knowledgeItem>;
 export type KnowledgeBody = z.infer<typeof knowledgeBody>;

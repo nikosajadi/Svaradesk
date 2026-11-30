@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 import type { HealthResponse } from "@svaradesk/shared";
@@ -9,6 +10,9 @@ import { conversationsRouter } from "./routes/conversations.js";
 import { knowledgeRouter } from "./routes/knowledge.js";
 import { tenantRouter } from "./routes/tenant.js";
 import { widgetRouter } from "./routes/widget.js";
+
+// Built widget files. Same path from src/ and dist/.
+const widgetDist = fileURLToPath(new URL("../../widget/dist/", import.meta.url));
 
 export function createApp() {
   const app = express();
@@ -38,6 +42,12 @@ export function createApp() {
   app.use("/api", () => {
     throw notFound();
   });
+
+  // Widget: the loader script and the chat app shown in the iframe
+  app.get("/widget.js", (_req, res) => {
+    res.sendFile("widget.js", { root: widgetDist });
+  });
+  app.use("/widget", express.static(widgetDist));
 
   app.use(errorHandler);
   return app;

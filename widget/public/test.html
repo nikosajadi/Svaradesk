@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Widget test page</title>
+    <!-- Ugly site CSS on purpose. None of it should reach the widget. -->
+    <style>
+      * { font-family: "Comic Sans MS", cursive !important; color: crimson !important; }
+      button { background: yellow !important; border: 5px dashed green !important; width: 300px !important; }
+      iframe { border: 10px solid orange !important; }
+      body { padding: 2rem; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <h1>Widget test page</h1>
+    <p>This page pretends to be a shop's website. The chat bubble is in the bottom right corner.</p>
+    <p>
+      Try: <a href="?key=pk_brisvik_demo">Brisvik</a> |
+      <a href="?key=pk_liyan_demo">Kafé Liyan</a>
+    </p>
+    <button type="button">A normal button on the site</button>
+
+    <!-- On a real site this is a single static tag. Here we pick the key from the URL. -->
+    <script>
+      const key = new URLSearchParams(location.search).get("key") || "pk_brisvik_demo";
+      const s = document.createElement("script");
+      s.src = "/widget.js";
+      s.dataset.key = key;
+      document.body.appendChild(s);
+    </script>
+  </body>
+</html>
