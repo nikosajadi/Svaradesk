@@ -13,6 +13,7 @@ import { widgetRouter } from "./routes/widget.js";
 
 // Built widget files. Same path from src/ and dist/.
 const widgetDist = fileURLToPath(new URL("../../widget/dist/", import.meta.url));
+const panelOut = fileURLToPath(new URL("../../panel/out/", import.meta.url));
 
 export function createApp() {
   const app = express();
@@ -48,6 +49,9 @@ export function createApp() {
     res.sendFile("widget.js", { root: widgetDist });
   });
   app.use("/widget", express.static(widgetDist));
+
+  // Operator panel: the static Next.js export
+  app.use("/panel", express.static(panelOut));
 
   app.use(errorHandler);
   return app;

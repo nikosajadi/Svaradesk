@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
 import {
+  conversation,
   conversationList,
   conversationListQuery,
   createConversationResponse,
@@ -36,7 +37,9 @@ export const openApiDocument = createDocument({
   info: {
     title: "Svaradesk API",
     version: "0.2.0",
-    description: "Panel routes need a JWT from /api/auth/login. Widget routes need the tenant's public key.",
+    description:
+      "Panel routes need a JWT from /api/auth/login. Widget routes need the tenant's public key. " +
+      "Live chat events use Socket.IO (/visitor and /agent namespaces) and are not listed here.",
   },
   components: {
     securitySchemes: {
@@ -108,6 +111,15 @@ export const openApiDocument = createDocument({
         security: bearer,
         requestParams: { query: conversationListQuery },
         responses: { "200": ok(conversationList), "400": err("Invalid input"), ...authErrors },
+      },
+    },
+    "/api/conversations/{id}": {
+      get: {
+        tags: ["Conversations"],
+        summary: "One conversation",
+        security: bearer,
+        requestParams: { path: idParams },
+        responses: { "200": ok(conversation), ...authErrors, "404": err("Not found") },
       },
     },
     "/api/conversations/{id}/messages": {

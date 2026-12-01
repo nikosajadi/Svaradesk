@@ -31,7 +31,7 @@ export function signToken(info: AuthInfo): string {
   });
 }
 
-function verifyToken(token: string): AuthInfo {
+export function verifyToken(token: string): AuthInfo {
   const payload = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"], audience: OPERATOR_AUDIENCE });
   if (typeof payload === "string" || !payload.sub || typeof payload.tenantId !== "string") {
     throw new Error("Bad token payload");

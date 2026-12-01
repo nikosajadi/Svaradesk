@@ -28,6 +28,16 @@ conversationsRouter.get("/conversations", async (req, res) => {
   res.json({ items, page, pageSize, total });
 });
 
+// One conversation
+conversationsRouter.get("/conversations/:id", async (req, res) => {
+  const { tenantId } = getAuth(req);
+  const { id } = idParams.parse(req.params);
+
+  const conversation = await prisma.conversation.findFirst({ where: { id, tenantId }, select: conversationSelect });
+  if (!conversation) throw notFound();
+  res.json(conversation);
+});
+
 // Messages of one conversation
 conversationsRouter.get("/conversations/:id/messages", async (req, res) => {
   const { tenantId } = getAuth(req);

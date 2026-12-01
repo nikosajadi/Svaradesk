@@ -110,9 +110,9 @@ export const message = z
 
 export const messageList = z.object({ items: z.array(message) }).meta({ id: "MessageList" });
 
-// The widget also needs the status, to show when it's waiting for a person
+// The widget also needs the status and the operator's name, to show who is in the chat
 export const widgetMessageList = messageList
-  .extend({ status: conversationStatus })
+  .extend({ status: conversationStatus, operatorName: z.string().nullable() })
   .meta({ id: "WidgetMessageList" });
 
 export const conversationListQuery = z.object({

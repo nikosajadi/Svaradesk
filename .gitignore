@@ -18,3 +18,9 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Next.js
+.next/
+panel/out/
+next-env.d.ts
+*.tsbuildinfo

@@ -9,7 +9,8 @@ function closeWidget() {
 }
 
 export function App({ publicKey }: { publicKey: string }) {
-  const { config, messages, status, otherTyping, loadError, send, notifyTyping, markRead } = useChat(publicKey);
+  const { config, messages, status, operatorName, otherTyping, loadError, send, requestHandoff, notifyTyping, markRead } =
+    useChat(publicKey);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -69,6 +70,15 @@ export function App({ publicKey }: { publicKey: string }) {
     }
   }
 
+  async function askForPerson() {
+    setSendError(null);
+    try {
+      await requestHandoff();
+    } catch {
+      setSendError("Could not reach a person. Please try again.");
+    }
+  }
+
   // Enter sends, Shift+Enter makes a new line
   function onInputKey(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -86,6 +96,14 @@ export function App({ publicKey }: { publicKey: string }) {
   }
 
   const name = config?.name ?? "Chat";
+  const notice =
+    status === "waiting"
+      ? { text: "Waiting for a person to join. You can keep writing.", className: "border-amber-200 bg-amber-50 text-amber-900" }
+      : status === "assigned"
+        ? { text: `${operatorName ?? "A person"} joined the conversation.`, className: "border-green-200 bg-green-50 text-green-900" }
+        : status === "closed"
+          ? { text: "This chat was closed. Write a new message to start again.", className: "border-slate-200 bg-slate-50 text-slate-700" }
+          : null;
   const brand = { "--brand": config?.color ?? "#333333" } as CSSProperties;
 
   return (
@@ -115,25 +133,38 @@ export function App({ publicKey }: { publicKey: string }) {
       >
         {config && <Bubble sender="bot" name={name} text={config.welcomeText} />}
         {messages.map((m) => (
-          <Bubble key={m.id} sender={m.sender} name={name} text={m.text} status={m.status} />
+          <Bubble key={m.id} sender={m.sender} name={name} operatorName={operatorName} text={m.text} status={m.status} />
         ))}
         <li ref={listEndRef} aria-hidden="true" />
       </ol>
 
-      {/* Shown while the bot has handed over and no operator has joined yet */}
-      <p role="status" className={status === "waiting" ? "border-t border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900" : "sr-only"}>
-        {status === "waiting" ? "Waiting for a person to join. You can keep writing." : ""}
+      {/* Who is in the chat: waiting for a person, someone joined, or closed */}
+      <p role="status" className={notice ? `border-t px-4 py-2 text-xs ${notice.className}` : "sr-only"}>
+        {notice?.text ?? ""}
       </p>
 
       {otherTyping && (
         <p className="px-4 pb-1 text-xs text-slate-500" role="status">
-          {name} is typing…
+          {operatorName ?? name} is typing…
         </p>
       )}
       {sendError && (
         <p role="alert" className="px-4 pb-1 text-xs text-red-700">
           {sendError}
         </p>
+      )}
+
+      {/* Only while the bot is answering */}
+      {status === "bot" && config && (
+        <div className="px-3 pt-2">
+          <button
+            type="button"
+            onClick={askForPerson}
+            className="text-xs font-medium text-[var(--brand)] underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
+          >
+            Talk to a person
+          </button>
+        </div>
       )}
 
       {/* Input */}
@@ -167,11 +198,17 @@ export function App({ publicKey }: { publicKey: string }) {
   );
 }
 
-type BubbleProps = { sender: Message["sender"]; name: string; text: string; status?: Message["status"] };
+type BubbleProps = {
+  sender: Message["sender"];
+  name: string;
+  operatorName?: string | null;
+  text: string;
+  status?: Message["status"];
+};
 
-function Bubble({ sender, name, text, status }: BubbleProps) {
+function Bubble({ sender, name, operatorName, text, status }: BubbleProps) {
   const mine = sender === "visitor";
-  const who = mine ? "You" : sender === "bot" ? `${name} bot` : name;
+  const who = mine ? "You" : sender === "bot" ? `${name} bot` : (operatorName ?? name);
   return (
     <li className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
       <p

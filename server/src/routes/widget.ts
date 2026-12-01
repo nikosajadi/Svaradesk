@@ -44,7 +44,7 @@ widgetRouter.get("/widget/conversations/:id/messages", async (req, res) => {
 
   const conversation = await prisma.conversation.findFirst({
     where: { id, tenantId: tenant.id, visitorId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, assignedOperator: { select: { name: true } } },
   });
   if (!conversation) throw notFound();
 
@@ -53,5 +53,5 @@ widgetRouter.get("/widget/conversations/:id/messages", async (req, res) => {
     orderBy: { createdAt: "asc" },
     select: messageSelect,
   });
-  res.json({ items, status: conversation.status });
+  res.json({ items, status: conversation.status, operatorName: conversation.assignedOperator?.name ?? null });
 });

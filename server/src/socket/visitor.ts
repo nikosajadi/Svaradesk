@@ -1,9 +1,9 @@
-import type { Namespace, Server, Socket } from "socket.io";
+import type { Socket } from "socket.io";
 import {
   messageReadPayload,
   messageSendPayload,
   typingPayload,
-  type Message,
+  type Ack,
   type SendAck,
   type VisitorClientToServer,
   type VisitorServerToClient,
@@ -13,25 +13,15 @@ import type { Bot } from "../bot/types.js";
 import { prisma } from "../db.js";
 import { messageSelect } from "../lib/select.js";
 import { verifyVisitorToken, type VisitorInfo } from "../lib/visitor-token.js";
+import { conversationRoom, messageDto, sendMessage, sendQueue, sendRead, sendStatus, sendTyping, type Hub } from "./hub.js";
 
 // The /visitor namespace, used by the chat widget.
 // The room is taken from the verified token, never from the client.
 
-type SocketData = { visitor: VisitorInfo };
-type VisitorNamespace = Namespace<VisitorClientToServer, VisitorServerToClient, Record<string, never>, SocketData>;
-type VisitorSocket = Socket<VisitorClientToServer, VisitorServerToClient, Record<string, never>, SocketData>;
+type VisitorSocket = Socket<VisitorClientToServer, VisitorServerToClient, Record<string, never>, { visitor: VisitorInfo }>;
 
-export const conversationRoom = (id: string) => `conversation:${id}`;
-
-type DbMessage = { id: string; conversationId: string; sender: Message["sender"]; text: string; status: Message["status"]; createdAt: Date };
-
-function toDto(m: DbMessage): Message {
-  return { ...m, createdAt: m.createdAt.toISOString() };
-}
-
-export function registerVisitorNamespace(io: Server, bot: Bot = keywordBot): VisitorNamespace {
-  // The io server is untyped because it will host more namespaces later
-  const nsp = io.of("/visitor") as unknown as VisitorNamespace;
+export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
+  const nsp = hub.visitor;
 
   // Socket auth
   nsp.use(async (socket, next) => {
@@ -56,8 +46,7 @@ export function registerVisitorNamespace(io: Server, bot: Bot = keywordBot): Vis
 
   nsp.on("connection", (socket: VisitorSocket) => {
     const { conversationId, tenantId } = socket.data.visitor;
-    const room = conversationRoom(conversationId);
-    socket.join(room);
+    socket.join(conversationRoom(conversationId));
 
     // Visitor sends a message
     socket.on("message:send", async (payload, ack) => {
@@ -78,30 +67,56 @@ export function registerVisitorNamespace(io: Server, bot: Bot = keywordBot): Vis
           return;
         }
 
-        const message = toDto(
+        const message = messageDto(
           await prisma.message.create({
             data: { conversationId, sender: "visitor", text: parsed.data.text },
             select: messageSelect,
           }),
         );
-        nsp.to(room).emit("message:new", message);
+        sendMessage(hub, message);
         reply({ ok: true, message });
 
         // The bot only answers while no human is involved
         if (conversation.status === "bot") {
-          await answerWithBot(nsp, bot, room, conversationId, tenantId, parsed.data.text);
+          await answerWithBot(hub, bot, conversationId, tenantId, parsed.data.text);
         }
+        // Keep the last message in the queue up to date
+        if (conversation.status === "waiting") await sendQueue(hub, tenantId);
       } catch (err) {
         console.error(err);
         reply({ ok: false, error: "Could not send the message" });
       }
     });
 
-    // Typing indicator, sent to everyone else in the room
+    // Visitor presses "Talk to a person"
+    socket.on("handoff:request", async (ack) => {
+      const reply = typeof ack === "function" ? ack : () => {};
+      try {
+        const moved = await prisma.conversation.updateMany({
+          where: { id: conversationId, status: "bot" },
+          data: { status: "waiting" },
+        });
+        if (moved.count === 1) {
+          sendStatus(hub, { id: conversationId, tenantId, status: "waiting", assignedOperatorId: null }, null);
+          await sendQueue(hub, tenantId);
+          reply({ ok: true } satisfies Ack);
+          return;
+        }
+
+        // Already waiting or with an operator is fine, closed is not
+        const current = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId }, select: { status: true } });
+        reply(current.status === "closed" ? { ok: false, error: "This conversation is closed" } : { ok: true });
+      } catch (err) {
+        console.error(err);
+        reply({ ok: false, error: "Could not reach a person" });
+      }
+    });
+
+    // Typing indicator, sent to everyone else in the conversation
     socket.on("typing", (payload) => {
       const parsed = typingPayload.safeParse(payload);
       if (!parsed.success) return;
-      socket.to(room).emit("typing", { from: "visitor", isTyping: parsed.data.isTyping });
+      sendTyping(hub, conversationId, "visitor", parsed.data.isTyping, socket.id);
     });
 
     // Visitor has seen bot or operator messages
@@ -118,38 +133,35 @@ export function registerVisitorNamespace(io: Server, bot: Bot = keywordBot): Vis
       const toMark = await prisma.message.findMany({ where, select: { id: true } });
       if (toMark.length === 0) return;
 
-      await prisma.message.updateMany({ where: { id: { in: toMark.map((m) => m.id) } }, data: { status: "read" } });
-      nsp.to(room).emit("message:read", { messageIds: toMark.map((m) => m.id) });
+      const ids = toMark.map((m) => m.id);
+      await prisma.message.updateMany({ where: { id: { in: ids } }, data: { status: "read" } });
+      sendRead(hub, conversationId, ids);
     });
   });
-
-  return nsp;
 }
 
-async function answerWithBot(
-  nsp: VisitorNamespace,
-  bot: Bot,
-  room: string,
-  conversationId: string,
-  tenantId: string,
-  question: string,
-) {
+async function answerWithBot(hub: Hub, bot: Bot, conversationId: string, tenantId: string, question: string) {
   const knowledge = await prisma.knowledgeItem.findMany({
     where: { tenantId },
     select: { question: true, answer: true },
   });
   const { answer, handoff } = bot.answer(question, knowledge);
 
-  const botMessage = toDto(
+  const botMessage = messageDto(
     await prisma.message.create({
       data: { conversationId, sender: "bot", text: answer },
       select: messageSelect,
     }),
   );
 
-  if (handoff) {
-    await prisma.conversation.update({ where: { id: conversationId }, data: { status: "waiting" } });
+  // Only move to waiting if nothing else changed the status in the meantime
+  const moved = handoff
+    ? await prisma.conversation.updateMany({ where: { id: conversationId, status: "bot" }, data: { status: "waiting" } })
+    : { count: 0 };
+
+  sendMessage(hub, botMessage);
+  if (moved.count === 1) {
+    sendStatus(hub, { id: conversationId, tenantId, status: "waiting", assignedOperatorId: null }, null);
+    await sendQueue(hub, tenantId);
   }
-  nsp.to(room).emit("message:new", botMessage);
-  if (handoff) nsp.to(room).emit("conversation:status", { status: "waiting" });
 }

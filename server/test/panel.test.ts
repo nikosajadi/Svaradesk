@@ -42,6 +42,21 @@ describe("GET /api/conversations", () => {
   });
 });
 
+describe("GET /api/conversations/:id", () => {
+  it("returns one conversation of the tenant", async () => {
+    const { conversationId } = await createConversation(keys.brisvik);
+    const res = await request(app).get(`/api/conversations/${conversationId}`).set(auth(agentToken));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: conversationId, status: "bot", assignedOperatorId: null });
+  });
+
+  it("returns 404 for another tenant's conversation", async () => {
+    const { conversationId } = await createConversation(keys.liyan);
+    const res = await request(app).get(`/api/conversations/${conversationId}`).set(auth(agentToken));
+    expect(res.status).toBe(404);
+  });
+});
+
 describe("GET /api/conversations/:id/messages", () => {
   it("returns the messages in order", async () => {
     const { conversationId } = await createConversation(keys.brisvik);

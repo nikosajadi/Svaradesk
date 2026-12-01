@@ -93,7 +93,7 @@ describe("/visitor namespace", () => {
     await socket.emitWithAck("message:send", { text: "Do you repair laptops?" });
     const [, bot] = await inbox.waitFor(2);
     expect(bot.text).toBe(NO_MATCH_ANSWER);
-    expect(await statusEvent).toEqual({ status: "waiting" });
+    expect(await statusEvent).toEqual({ status: "waiting", operatorName: null });
 
     const conversation = await prisma.conversation.findUniqueOrThrow({ where: { id: chat.conversation.id } });
     expect(conversation.status).toBe("waiting");
