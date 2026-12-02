@@ -22,5 +22,6 @@ Thumbs.db
 # Next.js
 .next/
 panel/out/
+demo-sites/*/out/
 next-env.d.ts
 *.tsbuildinfo

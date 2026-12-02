@@ -11,6 +11,8 @@ type DemoTenant = {
   welcomeText: string;
   operators: { email: string; name: string; role: "agent" | "admin" }[];
   faq: { question: string; answer: string }[];
+  // Extra topics that always go to a person, on top of the rules for every tenant
+  handoffRules: { topic: string; phrases: string[] }[];
 };
 
 export const demoTenants: DemoTenant[] = [
@@ -31,6 +33,7 @@ export const demoTenants: DemoTenant[] = [
       { question: "How do I find my size?", answer: "Every product page has a size guide under the size picker." },
       { question: "Which payment methods do you take?", answer: "We take card, Swish and Klarna." },
     ],
+    handoffRules: [],
   },
   {
     slug: "liyan",
@@ -48,6 +51,12 @@ export const demoTenants: DemoTenant[] = [
       { question: "Can I book a table?", answer: "We don't take bookings, but groups over 8 can call us." },
       { question: "Do you have wifi?", answer: "Yes, free wifi. The password is on the receipt." },
       { question: "Do you sell gift cards?", answer: "Yes, you can buy gift cards at the counter." },
+    ],
+    handoffRules: [
+      {
+        topic: "food allergies",
+        phrases: ["allerg*", "gluten", "nut", "nuts", "peanut*", "lactose", "celiac", "coeliac", "intoleran*", "anaphyla*"],
+      },
     ],
   },
 ];
@@ -74,6 +83,12 @@ export async function seedDemoData(prisma: PrismaClient, password: string) {
     await prisma.knowledgeItem.deleteMany({ where: { tenantId: tenant.id } });
     await prisma.knowledgeItem.createMany({
       data: t.faq.map((f) => ({ ...f, tenantId: tenant.id })),
+    });
+
+    // Same for the handoff rules
+    await prisma.handoffRule.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.handoffRule.createMany({
+      data: t.handoffRules.map((r) => ({ ...r, tenantId: tenant.id })),
     });
   }
 }

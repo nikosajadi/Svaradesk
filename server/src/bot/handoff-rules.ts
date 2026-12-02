@@ -1,5 +1,6 @@
 // Topics that always go to a human, whatever the bot thinks.
 // Checked in code before any bot runs, so the AI never gets the chance to answer them.
+// Rules for every tenant are here. Each tenant's own rules are in the database.
 
 export type HandoffRule = {
   topic: string;
@@ -25,21 +26,9 @@ const everyTenant: HandoffRule[] = [
   },
 ];
 
-// Extra rules per tenant slug
-const perTenant: Record<string, HandoffRule[]> = {
-  liyan: [
-    {
-      topic: "food allergies",
-      phrases: [
-        "allerg*", "gluten", "nut", "nuts", "peanut*", "lactose", "celiac", "coeliac",
-        "intoleran*", "anaphyla*",
-      ],
-    },
-  ],
-};
-
-export function rulesFor(tenantSlug: string): HandoffRule[] {
-  return [...everyTenant, ...(perTenant[tenantSlug] ?? [])];
+// The rules for every tenant plus the tenant's own rules from the database
+export function rulesFor(tenantRules: HandoffRule[]): HandoffRule[] {
+  return [...everyTenant, ...tenantRules];
 }
 
 // Lowercase, no accents, single spaces between words

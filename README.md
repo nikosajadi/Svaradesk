@@ -2,7 +2,7 @@
 
 Svaradesk is a real-time customer support platform for many businesses at once. Each business gets a chat widget for its website, an operator panel, and a chatbot that can hand the chat over to a human.
 
-This is a work in progress. Right now there is the REST API with operator login, API docs, the chat widget, the operator panel, and a bot that answers from each business's FAQ. The bot can use an AI service, but no service is picked yet, so it runs on a simple keyword matcher. The demo sites come next.
+This is a work in progress. Right now there is the REST API with operator login, API docs, the chat widget, the operator panel, a bot that answers from each business's FAQ, and two demo sites. The bot can use an AI service, but no service is picked yet, so it runs on a simple keyword matcher.
 
 ## Tech stack
 
@@ -22,7 +22,7 @@ This is a work in progress. Right now there is the REST API with operator login,
 - `shared` - Zod schemas and types used by more than one package
 - `panel` - operator panel, served at `/panel`
 - `widget` - chat widget: `widget.js` and the chat page shown in an iframe
-- `demo-sites` - two demo shops, Brisvik and Kafé Liyan (not started)
+- `demo-sites` - two demo sites, served at `/demo/brisvik` and `/demo/liyan`
 
 ## Run locally
 
@@ -64,6 +64,8 @@ To try the widget, open http://localhost:3000/widget/test.html. It's a plain pag
 
 To try the operator panel, open http://localhost:3000/panel/ and log in as one of the demo operators. `npm run dev` builds the panel once at start, so after changing panel code, stop and start it again.
 
+The demo sites are at http://localhost:3000/demo/brisvik/ (a clothing store) and http://localhost:3000/demo/liyan/ (a café). Each one has the widget with its own key. Like the panel, they are built once when `npm run dev` starts.
+
 To run the production build:
 
 ```bash
@@ -85,11 +87,17 @@ Operators see the queue of waiting chats live. A chat lands in the queue when th
 
 An operator claims a chat, reads the bot history and replies. Both sides see typing and read ticks. If two operators claim the same chat at once, only one gets it. The panel also shows who is online, and it loads what it missed after a lost connection.
 
+## Demo sites
+
+Both sites are small Next.js apps, exported as static files. The only thing each one adds for the chat is the script tag above, with its own `data-key`. The server serves any folder `demo-sites/<name>/out` at `/demo/<name>`, so a new demo site needs no server change.
+
+Both businesses are made up.
+
 ## The bot
 
 The bot answers only from the business's FAQ. When it can't, it hands the chat to a person.
 
-Some topics always go to a person, before any bot sees them: complaints, payment problems and refunds, and food allergies at the café. The rules are in `server/src/bot/handoff-rules.ts`.
+Some topics always go to a person, before any bot sees them. Complaints, payment problems and refunds count for every business. A business can add its own topics too, like food allergies at the café. Those are stored in the database (`HandoffRule`), so a new business needs data, not code. The shared rules are in `server/src/bot/handoff-rules.ts`.
 
 The bot can use an AI service. It sends the service a system prompt with the FAQ and the last few messages, nothing else, and expects JSON back: `{ "answer": "...", "handoff": true }`. If there is no key, the service fails, takes longer than `AI_TIMEOUT_MS` or sends back bad JSON, the keyword bot answers instead.
 
@@ -110,11 +118,11 @@ A visitor can send `VISITOR_MESSAGES_PER_MINUTE` messages per minute (10 by defa
 npm test
 ```
 
-The tests start an in-memory Postgres (PGlite), so they don't need a database or a `.env` file.
+The tests start an in-memory Postgres (PGlite), so they don't need a database or a `.env` file. One test also checks that no business name or key is written into server code.
 
 ## Deploy
 
-The repo has a `render.yaml` for one free Render web service. Set `DATABASE_URL` in the Render dashboard. Render creates `JWT_SECRET` by itself and runs the migrations during the build. To use an AI service, also set `AI_PROVIDER` and `AI_API_KEY` there.
+The repo has a `render.yaml` for one free Render web service. Set `DATABASE_URL` in the Render dashboard. Render creates `JWT_SECRET` by itself and runs the migrations during the build. The demo data isn't added by the build, so run `npm run db:seed` once against the real database after a deploy that changes it. To use an AI service, also set `AI_PROVIDER` and `AI_API_KEY` there.
 
 ## License
 

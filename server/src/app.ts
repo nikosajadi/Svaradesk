@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import express from "express";
+import express, { type RequestHandler } from "express";
 import swaggerUi from "swagger-ui-express";
 import type { HealthResponse } from "@svaradesk/shared";
 import { isDatabaseUp } from "./db.js";
@@ -14,6 +15,36 @@ import { widgetRouter } from "./routes/widget.js";
 // Built widget files. Same path from src/ and dist/.
 const widgetDist = fileURLToPath(new URL("../../widget/dist/", import.meta.url));
 const panelOut = fileURLToPath(new URL("../../panel/out/", import.meta.url));
+const demoSitesDir = fileURLToPath(new URL("../../demo-sites/", import.meta.url));
+
+// Static Next.js export. The browser asks for "__next.menu.__PAGE__.txt" when it
+// prefetches a page, but the export writes "__next.menu/__PAGE__.txt".
+function nextStatic(dir: string): RequestHandler {
+  const serve = express.static(dir);
+  return (req, res, next) => {
+    req.url = req.url.replace(/(\/__next\.[^/?]+)\.(__PAGE__\.txt)/, "$1/$2");
+    serve(req, res, next);
+  };
+}
+
+// Demo sites: each one is a static export in demo-sites/<name>/out, served at
+// /demo/<name>. No site names here, so a new demo site needs no server change.
+function demoSites(): RequestHandler {
+  const handlers = new Map<string, RequestHandler>();
+  return (req, res, next) => {
+    const site = String(req.params.site);
+    if (!/^[a-z0-9-]+$/.test(site)) return next();
+
+    let serve = handlers.get(site);
+    if (!serve) {
+      const dir = `${demoSitesDir}${site}/out`;
+      if (!existsSync(dir)) return next();
+      serve = nextStatic(dir);
+      handlers.set(site, serve);
+    }
+    serve(req, res, next);
+  };
+}
 
 export function createApp() {
   const app = express();
@@ -51,7 +82,10 @@ export function createApp() {
   app.use("/widget", express.static(widgetDist));
 
   // Operator panel: the static Next.js export
-  app.use("/panel", express.static(panelOut));
+  app.use("/panel", nextStatic(panelOut));
+
+  // Demo sites
+  app.use("/demo/:site", demoSites());
 
   app.use(errorHandler);
   return app;

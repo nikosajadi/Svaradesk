@@ -160,9 +160,12 @@ type BotTurn = { conversationId: string; tenantId: string; question: string; que
 async function answerWithBot(hub: Hub, bot: Bot, { conversationId, tenantId, question, questionId }: BotTurn) {
   const tenant = await prisma.tenant.findUniqueOrThrow({
     where: { id: tenantId },
-    select: { slug: true, knowledge: { select: { question: true, answer: true } } },
+    select: {
+      knowledge: { select: { question: true, answer: true } },
+      handoffRules: { select: { topic: true, phrases: true } },
+    },
   });
-  const rules = rulesFor(tenant.slug);
+  const rules = rulesFor(tenant.handoffRules);
 
   let reply: BotReply;
   if (matchHandoffRule(question, rules)) {

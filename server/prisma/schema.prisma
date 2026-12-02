@@ -47,6 +47,7 @@ model Tenant {
 
   operators     Operator[]
   knowledge     KnowledgeItem[]
+  handoffRules  HandoffRule[]
   conversations Conversation[]
 }
 
@@ -69,6 +70,20 @@ model KnowledgeItem {
   tenantId String
   question String
   answer   String
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+// A topic that always goes to a person for this tenant, like food allergies.
+// Rules for every tenant (complaints, payments) live in the code.
+model HandoffRule {
+  id       String   @id @default(cuid())
+  tenantId String
+  topic    String
+  // Lowercase words or phrases. A trailing * matches any ending.
+  phrases  String[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

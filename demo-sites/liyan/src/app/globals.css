@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #5b7f3a;
+  --color-brand-dark: #45612c;
+}
+
+/* Light pages only, also when the browser is in dark mode */
+:root {
+  color-scheme: light;
+}

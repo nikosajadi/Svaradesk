@@ -1,0 +1,22 @@
+// Made-up products. The colors draw a simple picture instead of a photo.
+
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  colors: string[];
+};
+
+export const products: Product[] = [
+  { id: "wool-sweater", name: "Fjord wool sweater", category: "Knitwear", price: 899, colors: ["#1f4e79", "#c9b79c"] },
+  { id: "rain-jacket", name: "Harbour rain jacket", category: "Outerwear", price: 1299, colors: ["#d4a017", "#2f3e46"] },
+  { id: "linen-shirt", name: "Linen shirt", category: "Shirts", price: 549, colors: ["#e8e4d9", "#7a9cb8"] },
+  { id: "chinos", name: "Everyday chinos", category: "Trousers", price: 699, colors: ["#b8a07e", "#3d405b"] },
+  { id: "beanie", name: "Ribbed beanie", category: "Accessories", price: 249, colors: ["#8d3b3b", "#4a5759"] },
+  { id: "parka", name: "Winter parka", category: "Outerwear", price: 2199, colors: ["#344e41", "#1b263b"] },
+  { id: "tee", name: "Organic cotton tee", category: "Shirts", price: 199, colors: ["#f5f3ee", "#22333b"] },
+  { id: "scarf", name: "Lambswool scarf", category: "Accessories", price: 399, colors: ["#a3b18a", "#6b705c"] },
+];
+
+export const formatPrice = (sek: number) => `${sek.toLocaleString("sv-SE")} SEK`;
