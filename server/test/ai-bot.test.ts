@@ -149,7 +149,9 @@ describe("createProvider", () => {
 });
 
 describe("handoff rules", () => {
-  const topic = (q: string, slug: string) => matchHandoffRule(q, rulesFor(slug))?.topic ?? null;
+  // Each tenant's own rules come from the seed data, like in the database
+  const ownRules = (slug: string) => demoTenants.find((t) => t.slug === slug)!.handoffRules;
+  const topic = (q: string, slug: string) => matchHandoffRule(q, rulesFor(ownRules(slug)))?.topic ?? null;
 
   it("sends food allergy questions at the café to a person", () => {
     expect(topic("Is the cake safe for a nut allergy?", "liyan")).toBe("food allergies");
