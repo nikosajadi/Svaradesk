@@ -21,4 +21,12 @@ export const env = {
   jwtSecret: required("JWT_SECRET"),
   jwtExpiresIn: "8h",
   visitorTokenExpiresIn: "30d",
+
+  // AI bot. Both empty means the keyword bot only.
+  aiProvider: process.env.AI_PROVIDER || undefined,
+  aiApiKey: process.env.AI_API_KEY || undefined,
+  aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS ?? 8000),
+
+  // Messages one visitor may send per minute
+  visitorMessagesPerMinute: Number(process.env.VISITOR_MESSAGES_PER_MINUTE ?? 10),
 };

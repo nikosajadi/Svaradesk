@@ -12,6 +12,7 @@ import {
 } from "@svaradesk/shared";
 import { prisma } from "../db.js";
 import { verifyToken } from "../lib/auth.js";
+import { logError } from "../lib/log.js";
 import { conversationSelect, messageSelect } from "../lib/select.js";
 import {
   agentsRoom,
@@ -116,7 +117,7 @@ export function registerAgentNamespace(hub: Hub) {
         await sendQueue(hub, tenantId);
         reply({ ok: true, conversation });
       } catch (err) {
-        console.error(err);
+        logError("agent conversation:claim", err);
         reply({ ok: false, error: "Could not claim the conversation" });
       }
     });
@@ -159,7 +160,7 @@ export function registerAgentNamespace(hub: Hub) {
         sendMessage(hub, message);
         reply({ ok: true, message });
       } catch (err) {
-        console.error(err);
+        logError("agent message:send", err);
         reply({ ok: false, error: "Could not send the message" });
       }
     });

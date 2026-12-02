@@ -1,5 +1,6 @@
 import type { Server as HttpServer } from "node:http";
 import { Server } from "socket.io";
+import { botFromEnv } from "../bot/index.js";
 import type { Bot } from "../bot/types.js";
 import { registerAgentNamespace } from "./agent.js";
 import type { AgentNamespace, Hub, VisitorNamespace } from "./hub.js";
@@ -17,7 +18,7 @@ export function createSocketServer(httpServer: HttpServer, bot?: Bot) {
     visitor: io.of("/visitor") as unknown as VisitorNamespace,
     agent: io.of("/agent") as unknown as AgentNamespace,
   };
-  registerVisitorNamespace(hub, bot);
+  registerVisitorNamespace(hub, bot ?? botFromEnv());
   registerAgentNamespace(hub);
   return io;
 }

@@ -8,9 +8,14 @@ import {
   type VisitorClientToServer,
   type VisitorServerToClient,
 } from "@svaradesk/shared";
+import { matchHandoffRule, rulesFor, SENSITIVE_ANSWER } from "../bot/handoff-rules.js";
 import { keywordBot } from "../bot/keyword-bot.js";
-import type { Bot } from "../bot/types.js";
+import type { Bot, BotReply } from "../bot/types.js";
+import { HISTORY_LENGTH } from "../bot/ai/ai-bot.js";
 import { prisma } from "../db.js";
+import { env } from "../env.js";
+import { logError } from "../lib/log.js";
+import { createRateLimiter, type RateLimiter } from "../lib/rate-limit.js";
 import { messageSelect } from "../lib/select.js";
 import { verifyVisitorToken, type VisitorInfo } from "../lib/visitor-token.js";
 import { conversationRoom, messageDto, sendMessage, sendQueue, sendRead, sendStatus, sendTyping, type Hub } from "./hub.js";
@@ -20,7 +25,11 @@ import { conversationRoom, messageDto, sendMessage, sendQueue, sendRead, sendSta
 
 type VisitorSocket = Socket<VisitorClientToServer, VisitorServerToClient, Record<string, never>, { visitor: VisitorInfo }>;
 
-export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
+export function registerVisitorNamespace(
+  hub: Hub,
+  bot: Bot = keywordBot,
+  limiter: RateLimiter = createRateLimiter(env.visitorMessagesPerMinute, 60_000),
+) {
   const nsp = hub.visitor;
 
   // Socket auth
@@ -45,7 +54,7 @@ export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
   });
 
   nsp.on("connection", (socket: VisitorSocket) => {
-    const { conversationId, tenantId } = socket.data.visitor;
+    const { conversationId, tenantId, visitorId } = socket.data.visitor;
     socket.join(conversationRoom(conversationId));
 
     // Visitor sends a message
@@ -54,6 +63,11 @@ export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
       const parsed = messageSendPayload.safeParse(payload);
       if (!parsed.success) {
         reply({ ok: false, error: "Message must be 1 to 2000 characters" } satisfies SendAck);
+        return;
+      }
+      // Per visitor, so two tabs of the same chat share one limit
+      if (!limiter.allow(visitorId)) {
+        reply({ ok: false, error: "You're sending messages too fast. Please wait a moment." });
         return;
       }
 
@@ -78,12 +92,12 @@ export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
 
         // The bot only answers while no human is involved
         if (conversation.status === "bot") {
-          await answerWithBot(hub, bot, conversationId, tenantId, parsed.data.text);
+          await answerWithBot(hub, bot, { conversationId, tenantId, question: parsed.data.text, questionId: message.id });
         }
         // Keep the last message in the queue up to date
         if (conversation.status === "waiting") await sendQueue(hub, tenantId);
       } catch (err) {
-        console.error(err);
+        logError("visitor message:send", err);
         reply({ ok: false, error: "Could not send the message" });
       }
     });
@@ -107,7 +121,7 @@ export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
         const current = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId }, select: { status: true } });
         reply(current.status === "closed" ? { ok: false, error: "This conversation is closed" } : { ok: true });
       } catch (err) {
-        console.error(err);
+        logError("visitor handoff:request", err);
         reply({ ok: false, error: "Could not reach a person" });
       }
     });
@@ -140,22 +154,42 @@ export function registerVisitorNamespace(hub: Hub, bot: Bot = keywordBot) {
   });
 }
 
-async function answerWithBot(hub: Hub, bot: Bot, conversationId: string, tenantId: string, question: string) {
-  const knowledge = await prisma.knowledgeItem.findMany({
-    where: { tenantId },
-    select: { question: true, answer: true },
+type BotTurn = { conversationId: string; tenantId: string; question: string; questionId: string };
+
+// The bot's turn: sensitive topics go straight to a person, everything else to the bot
+async function answerWithBot(hub: Hub, bot: Bot, { conversationId, tenantId, question, questionId }: BotTurn) {
+  const tenant = await prisma.tenant.findUniqueOrThrow({
+    where: { id: tenantId },
+    select: { slug: true, knowledge: { select: { question: true, answer: true } } },
   });
-  const { answer, handoff } = bot.answer(question, knowledge);
+  const rules = rulesFor(tenant.slug);
+
+  let reply: BotReply;
+  if (matchHandoffRule(question, rules)) {
+    reply = { answer: SENSITIVE_ANSWER, handoff: true };
+  } else {
+    // The last few messages before this question, oldest first
+    const history = await prisma.message.findMany({
+      where: { conversationId, id: { not: questionId } },
+      orderBy: { createdAt: "desc" },
+      take: HISTORY_LENGTH,
+      select: { sender: true, text: true },
+    });
+    reply = await bot.answer(question, tenant.knowledge, {
+      history: history.reverse(),
+      sensitiveTopics: rules.map((r) => r.topic),
+    });
+  }
 
   const botMessage = messageDto(
     await prisma.message.create({
-      data: { conversationId, sender: "bot", text: answer },
+      data: { conversationId, sender: "bot", text: reply.answer },
       select: messageSelect,
     }),
   );
 
   // Only move to waiting if nothing else changed the status in the meantime
-  const moved = handoff
+  const moved = reply.handoff
     ? await prisma.conversation.updateMany({ where: { id: conversationId, status: "bot" }, data: { status: "waiting" } })
     : { count: 0 };
 

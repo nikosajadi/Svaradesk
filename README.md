@@ -2,7 +2,7 @@
 
 Svaradesk is a real-time customer support platform for many businesses at once. Each business gets a chat widget for its website, an operator panel, and a chatbot that can hand the chat over to a human.
 
-This is a work in progress. Right now there is the REST API with operator login, API docs, the chat widget with a simple FAQ bot, and the operator panel. The demo sites come next.
+This is a work in progress. Right now there is the REST API with operator login, API docs, the chat widget, the operator panel, and a bot that answers from each business's FAQ. The bot can use an AI service, but no service is picked yet, so it runs on a simple keyword matcher. The demo sites come next.
 
 ## Tech stack
 
@@ -18,7 +18,7 @@ This is a work in progress. Right now there is the REST API with operator login,
 
 ## Project layout
 
-- `server` - the API, Socket.IO and the FAQ bot
+- `server` - the API, Socket.IO and the bot
 - `shared` - Zod schemas and types used by more than one package
 - `panel` - operator panel, served at `/panel`
 - `widget` - chat widget: `widget.js` and the chat page shown in an iframe
@@ -38,6 +38,8 @@ Fill in `.env`:
 - `DATABASE_URL` - your Postgres connection string
 - `JWT_SECRET` - a long random string
 - `SEED_PASSWORD` - password for the demo operators, at least 8 characters
+
+The AI settings are optional. See [The bot](#the-bot).
 
 Then create the tables, add the demo data and start the server:
 
@@ -83,6 +85,25 @@ Operators see the queue of waiting chats live. A chat lands in the queue when th
 
 An operator claims a chat, reads the bot history and replies. Both sides see typing and read ticks. If two operators claim the same chat at once, only one gets it. The panel also shows who is online, and it loads what it missed after a lost connection.
 
+## The bot
+
+The bot answers only from the business's FAQ. When it can't, it hands the chat to a person.
+
+Some topics always go to a person, before any bot sees them: complaints, payment problems and refunds, and food allergies at the café. The rules are in `server/src/bot/handoff-rules.ts`.
+
+The bot can use an AI service. It sends the service a system prompt with the FAQ and the last few messages, nothing else, and expects JSON back: `{ "answer": "...", "handoff": true }`. If there is no key, the service fails, takes longer than `AI_TIMEOUT_MS` or sends back bad JSON, the keyword bot answers instead.
+
+The AI service lives in `server/src/bot/ai/provider.ts`. Only a `mock` provider exists for now, a fake one for testing. To try it, set this in `.env`:
+
+```bash
+AI_PROVIDER=mock
+AI_API_KEY=anything
+```
+
+To add a real service, write it in its own file with the `LlmProvider` shape and add a case for it in `createProvider`.
+
+A visitor can send `VISITOR_MESSAGES_PER_MINUTE` messages per minute (10 by default). The server never logs chat text.
+
 ## Tests
 
 ```bash
@@ -93,7 +114,7 @@ The tests start an in-memory Postgres (PGlite), so they don't need a database or
 
 ## Deploy
 
-The repo has a `render.yaml` for one free Render web service. Set `DATABASE_URL` in the Render dashboard. Render creates `JWT_SECRET` by itself and runs the migrations during the build.
+The repo has a `render.yaml` for one free Render web service. Set `DATABASE_URL` in the Render dashboard. Render creates `JWT_SECRET` by itself and runs the migrations during the build. To use an AI service, also set `AI_PROVIDER` and `AI_API_KEY` there.
 
 ## License
 

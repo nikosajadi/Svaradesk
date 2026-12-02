@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
+import { logError } from "./log.js";
 
 // Errors with an HTTP status. Throw them from any route.
 export class HttpError extends Error {
@@ -31,6 +32,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(400).json({ error: "Invalid JSON" });
     return;
   }
-  console.error(err);
+  logError("http", err);
   res.status(500).json({ error: "Something went wrong" });
 };
