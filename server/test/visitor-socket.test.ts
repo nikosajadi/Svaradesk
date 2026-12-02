@@ -4,6 +4,7 @@ import { io as connectClient, type Socket } from "socket.io-client";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { Message, SendAck } from "@svaradesk/shared";
+import { SENSITIVE_ANSWER } from "../src/bot/handoff-rules.js";
 import { NO_MATCH_ANSWER } from "../src/bot/keyword-bot.js";
 import { signVisitorToken } from "../src/lib/visitor-token.js";
 import { createSocketServer } from "../src/socket/index.js";
@@ -102,6 +103,28 @@ describe("/visitor namespace", () => {
     await socket.emitWithAck("message:send", { text: "Hello?" });
     await new Promise((r) => setTimeout(r, 200));
     expect(inbox.got.filter((m) => m.sender === "bot")).toHaveLength(1);
+  });
+
+  it("sends a food allergy question at the café straight to a person", async () => {
+    const chat = await startChat(keys.liyan);
+    const socket = await connect(chat.visitorToken);
+    const inbox = collect(socket);
+
+    await socket.emitWithAck("message:send", { text: "Do the muffins have nuts? I have an allergy" });
+    const [, bot] = await inbox.waitFor(2);
+    expect(bot.text).toBe(SENSITIVE_ANSWER);
+    const conversation = await prisma.conversation.findUniqueOrThrow({ where: { id: chat.conversation.id } });
+    expect(conversation.status).toBe("waiting");
+  });
+
+  it("limits how many messages a visitor can send per minute", async () => {
+    const chat = await startChat(keys.brisvik);
+    const socket = await connect(chat.visitorToken);
+
+    const acks: SendAck[] = [];
+    for (let i = 0; i < 11; i++) acks.push(await socket.emitWithAck("message:send", { text: `Hi ${i}` }));
+    expect(acks.slice(0, 10).every((a) => a.ok)).toBe(true);
+    expect(acks[10]).toEqual({ ok: false, error: "You're sending messages too fast. Please wait a moment." });
   });
 
   it("rejects an empty message with an error ack", async () => {
