@@ -14,6 +14,8 @@ import {
   loginResponse,
   meResponse,
   messageList,
+  statsQuery,
+  statsResponse,
   tenant,
   tenantSettingsBody,
   widgetConfig,
@@ -174,6 +176,17 @@ export const openApiDocument = createDocument({
         security: bearer,
         requestBody: { content: json(tenantSettingsBody) },
         responses: { "200": ok(tenant), "400": err("Invalid input"), ...adminErrors },
+      },
+    },
+
+    // Stats
+    "/api/stats": {
+      get: {
+        tags: ["Stats"],
+        summary: "Conversation numbers for the tenant",
+        security: bearer,
+        requestParams: { query: statsQuery },
+        responses: { "200": ok(statsResponse), "400": err("Invalid input"), ...adminErrors },
       },
     },
   },

@@ -2,7 +2,7 @@
 
 Svaradesk is a real-time customer support platform for many businesses at once. Each business gets a chat widget for its website, an operator panel, and a chatbot that can hand the chat over to a human.
 
-This is a work in progress. Right now there is the REST API with operator login, API docs, the chat widget, the operator panel, a bot that answers from each business's FAQ, and two demo sites. The bot can use an AI service, but no service is picked yet, so it runs on a simple keyword matcher.
+This is a work in progress. Right now there is the REST API with operator login, API docs, the chat widget, the operator panel, a bot that answers from each business's FAQ, a stats page for admins, and two demo sites. The bot can use an AI service, but no service is picked yet, so it runs on a simple keyword matcher.
 
 ## Tech stack
 
@@ -13,7 +13,8 @@ This is a work in progress. Right now there is the REST API with operator login,
 - Auth: JWT and bcrypt
 - Panel and demo sites: Next.js, Tailwind, built as static files
 - Widget: React, Vite, Tailwind, Socket.IO client
-- Tests: Vitest, Supertest
+- Tests: Vitest, Supertest, Playwright
+- Lint and CI: ESLint, GitHub Actions
 - Hosting: one free Render service. The server also serves the panel and demo sites.
 
 ## Project layout
@@ -23,6 +24,7 @@ This is a work in progress. Right now there is the REST API with operator login,
 - `panel` - operator panel, served at `/panel`
 - `widget` - chat widget: `widget.js` and the chat page shown in an iframe
 - `demo-sites` - two demo sites, served at `/demo/brisvik` and `/demo/liyan`
+- `e2e` - the Playwright test and the server it runs against
 
 ## Run locally
 
@@ -93,6 +95,16 @@ Both sites are small Next.js apps, exported as static files. The only thing each
 
 Both businesses are made up.
 
+## Stats
+
+Admins see a stats page in the panel, at `/panel/stats/`. It uses `GET /api/stats?days=30` and shows three numbers for the chosen period:
+
+- conversations where the visitor wrote something
+- the share the bot solved alone, meaning the chat never went to a person
+- the average time from joining the queue to the first operator reply
+
+Chats move one way only: `bot`, `waiting`, `assigned`, `closed`. The rule is in `server/src/lib/status.ts`.
+
 ## The bot
 
 The bot answers only from the business's FAQ. When it can't, it hands the chat to a person.
@@ -119,6 +131,23 @@ npm test
 ```
 
 The tests start an in-memory Postgres (PGlite), so they don't need a database or a `.env` file. One test also checks that no business name or key is written into server code.
+
+There is also one end-to-end test with Playwright. A visitor asks the bot on the Brisvik demo site, asks for a person, and an operator claims the chat and replies. It runs the server on an in-memory Postgres too. Build first:
+
+```bash
+npm run build
+npm run test:e2e
+```
+
+Locally it uses Microsoft Edge, so no browser download is needed. To run it with Chromium instead, run `npx playwright install chromium` and set `CI=1`.
+
+Lint:
+
+```bash
+npm run lint
+```
+
+GitHub Actions runs lint, the tests and the end-to-end test on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Deploy
 

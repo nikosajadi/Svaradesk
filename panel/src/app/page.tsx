@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { ChatPane } from "@/components/ChatPane";
@@ -35,6 +36,14 @@ export default function InboxPage() {
       <header className="flex items-center justify-between bg-slate-800 px-4 py-2 text-white">
         <h1 className="font-semibold">{agent.me.tenant.name} support</h1>
         <div className="flex items-center gap-3 text-sm">
+          {agent.me.operator.role === "admin" && (
+            <Link
+              href="/stats"
+              className="rounded px-2 py-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              Stats
+            </Link>
+          )}
           <span>{agent.me.operator.name}</span>
           <button
             type="button"

@@ -1,4 +1,4 @@
-import type { Conversation, ConversationList, LoginResponse, MeResponse, Message } from "@svaradesk/shared";
+import type { Conversation, ConversationList, LoginResponse, MeResponse, Message, StatsResponse } from "@svaradesk/shared";
 
 // REST calls to the same server that serves the panel
 
@@ -50,4 +50,5 @@ export const api = {
     request<ConversationList>(`/conversations?status=${status}&pageSize=100`),
   conversation: (id: string) => request<Conversation>(`/conversations/${id}`),
   messages: (id: string) => request<{ items: Message[] }>(`/conversations/${id}/messages`),
+  stats: (days: number) => request<StatsResponse>(`/stats?days=${days}`),
 };

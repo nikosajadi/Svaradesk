@@ -97,6 +97,8 @@ model Conversation {
   status             ConversationStatus @default(bot)
   assignedOperatorId String?
   createdAt          DateTime           @default(now())
+  // When the chat moved to the queue. Used for the first response time.
+  waitingAt          DateTime?
   closedAt           DateTime?
 
   tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)

@@ -14,6 +14,7 @@ import { prisma } from "../db.js";
 import { verifyToken } from "../lib/auth.js";
 import { logError } from "../lib/log.js";
 import { conversationSelect, messageSelect } from "../lib/select.js";
+import { statusBefore } from "../lib/status.js";
 import {
   agentsRoom,
   conversationDto,
@@ -102,7 +103,7 @@ export function registerAgentNamespace(hub: Hub) {
 
       try {
         const claimed = await prisma.conversation.updateMany({
-          where: { id, tenantId, status: "waiting" },
+          where: { id, tenantId, status: statusBefore("assigned") },
           data: { status: "assigned", assignedOperatorId: operatorId },
         });
         if (claimed.count === 0) {
@@ -130,7 +131,7 @@ export function registerAgentNamespace(hub: Hub) {
       const id = parsed.data.conversationId;
 
       const closed = await prisma.conversation.updateMany({
-        where: { id, tenantId, status: "assigned", assignedOperatorId: operatorId },
+        where: { id, tenantId, status: statusBefore("closed"), assignedOperatorId: operatorId },
         data: { status: "closed", closedAt: new Date() },
       });
       if (closed.count === 0) return reply({ ok: false, error: "Only the assigned operator can close this conversation" });

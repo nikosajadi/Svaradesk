@@ -25,3 +25,7 @@ panel/out/
 demo-sites/*/out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Playwright
+test-results/
+playwright-report/

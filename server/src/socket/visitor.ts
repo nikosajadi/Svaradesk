@@ -17,6 +17,7 @@ import { env } from "../env.js";
 import { logError } from "../lib/log.js";
 import { createRateLimiter, type RateLimiter } from "../lib/rate-limit.js";
 import { messageSelect } from "../lib/select.js";
+import { statusBefore } from "../lib/status.js";
 import { verifyVisitorToken, type VisitorInfo } from "../lib/visitor-token.js";
 import { conversationRoom, messageDto, sendMessage, sendQueue, sendRead, sendStatus, sendTyping, type Hub } from "./hub.js";
 
@@ -107,8 +108,8 @@ export function registerVisitorNamespace(
       const reply = typeof ack === "function" ? ack : () => {};
       try {
         const moved = await prisma.conversation.updateMany({
-          where: { id: conversationId, status: "bot" },
-          data: { status: "waiting" },
+          where: { id: conversationId, status: statusBefore("waiting") },
+          data: { status: "waiting", waitingAt: new Date() },
         });
         if (moved.count === 1) {
           sendStatus(hub, { id: conversationId, tenantId, status: "waiting", assignedOperatorId: null }, null);
@@ -193,7 +194,10 @@ async function answerWithBot(hub: Hub, bot: Bot, { conversationId, tenantId, que
 
   // Only move to waiting if nothing else changed the status in the meantime
   const moved = reply.handoff
-    ? await prisma.conversation.updateMany({ where: { id: conversationId, status: "bot" }, data: { status: "waiting" } })
+    ? await prisma.conversation.updateMany({
+        where: { id: conversationId, status: statusBefore("waiting") },
+        data: { status: "waiting", waitingAt: new Date() },
+      })
     : { count: 0 };
 
   sendMessage(hub, botMessage);

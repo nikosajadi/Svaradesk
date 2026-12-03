@@ -175,6 +175,25 @@ export const knowledgeBody = z
 
 export const knowledgeList = z.object({ items: z.array(knowledgeItem) }).meta({ id: "KnowledgeList" });
 
+// Stats
+
+export const statsQuery = z.object({
+  days: z.coerce.number().int().min(1).max(365).default(30),
+});
+
+export const statsResponse = z
+  .object({
+    days: z.number().meta({ description: "Conversations started in the last this many days" }),
+    conversations: z.number().meta({ description: "Conversations where the visitor wrote at least one message" }),
+    solvedByBot: z.number().meta({ description: "Of those, how many never went to a person" }),
+    solvedByBotShare: z.number().nullable().meta({ description: "solvedByBot / conversations, from 0 to 1" }),
+    avgFirstResponseSeconds: z
+      .number()
+      .nullable()
+      .meta({ description: "Average time from joining the queue to the first operator reply" }),
+  })
+  .meta({ id: "Stats" });
+
 // Types
 
 export type ErrorResponse = z.infer<typeof errorResponse>;
@@ -192,3 +211,4 @@ export type WidgetConfig = z.infer<typeof widgetConfig>;
 export type CreateConversationResponse = z.infer<typeof createConversationResponse>;
 export type KnowledgeItem = z.infer<typeof knowledgeItem>;
 export type KnowledgeBody = z.infer<typeof knowledgeBody>;
+export type StatsResponse = z.infer<typeof statsResponse>;

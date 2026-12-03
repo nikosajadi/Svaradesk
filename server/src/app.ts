@@ -9,6 +9,7 @@ import { openApiDocument } from "./openapi.js";
 import { authRouter } from "./routes/auth.js";
 import { conversationsRouter } from "./routes/conversations.js";
 import { knowledgeRouter } from "./routes/knowledge.js";
+import { statsRouter } from "./routes/stats.js";
 import { tenantRouter } from "./routes/tenant.js";
 import { widgetRouter } from "./routes/widget.js";
 
@@ -68,7 +69,7 @@ export function createApp() {
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
   // Routes
-  app.use("/api", authRouter, widgetRouter, conversationsRouter, knowledgeRouter, tenantRouter);
+  app.use("/api", authRouter, widgetRouter, conversationsRouter, knowledgeRouter, tenantRouter, statsRouter);
 
   // Unknown API routes
   app.use("/api", () => {
