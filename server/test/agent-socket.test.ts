@@ -233,3 +233,65 @@ describe("/agent namespace", () => {
     expect(history.body).toMatchObject({ status: "assigned", operatorName: "Elsa Lind" });
   });
 });
+
+// The same rules, through the real socket events
+describe("status only moves forward", () => {
+  it("saves when the chat joined the queue", async () => {
+    const { conversationId } = await waitingChat(keys.brisvik);
+    const saved = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId } });
+    expect(saved.status).toBe("waiting");
+    expect(saved.waitingAt).toBeInstanceOf(Date);
+  });
+
+  it("cannot claim a chat that is still with the bot", async () => {
+    const elsa = await agent(users.brisvikAdmin);
+    const res = await request(app).post("/api/widget/conversations").set("x-public-key", keys.brisvik);
+    const conversationId: string = res.body.conversation.id;
+
+    const ack: ClaimAck = await elsa.emitWithAck("conversation:claim", { conversationId });
+    expect(ack.ok).toBe(false);
+    const saved = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId } });
+    expect(saved.status).toBe("bot");
+  });
+
+  it("cannot close a chat nobody has claimed", async () => {
+    const elsa = await agent(users.brisvikAdmin);
+    const { conversationId } = await waitingChat(keys.brisvik);
+
+    const ack: Ack = await elsa.emitWithAck("conversation:close", { conversationId });
+    expect(ack.ok).toBe(false);
+    const saved = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId } });
+    expect(saved.status).toBe("waiting");
+  });
+
+  it("does not send a claimed chat back to the queue when the visitor asks again", async () => {
+    const elsa = await agent(users.brisvikAdmin);
+    const { conversationId, visitor } = await waitingChat(keys.brisvik);
+    await elsa.emitWithAck("conversation:claim", { conversationId });
+
+    const again: Ack = await visitor.emitWithAck("handoff:request");
+    expect(again.ok).toBe(true);
+    const saved = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId } });
+    const elsaRow = await prisma.operator.findUniqueOrThrow({ where: { email: users.brisvikAdmin } });
+    expect(saved.status).toBe("assigned");
+    expect(saved.assignedOperatorId).toBe(elsaRow.id);
+  });
+
+  it("keeps a closed chat closed", async () => {
+    const elsa = await agent(users.brisvikAdmin);
+    const oskar = await agent(users.brisvikAgent);
+    const { conversationId, visitor } = await waitingChat(keys.brisvik);
+    await elsa.emitWithAck("conversation:claim", { conversationId });
+    expect((await elsa.emitWithAck("conversation:close", { conversationId })).ok).toBe(true);
+
+    const claim: ClaimAck = await oskar.emitWithAck("conversation:claim", { conversationId });
+    const closeAgain: Ack = await elsa.emitWithAck("conversation:close", { conversationId });
+    const handoff: Ack = await visitor.emitWithAck("handoff:request");
+    expect(claim.ok).toBe(false);
+    expect(closeAgain.ok).toBe(false);
+    expect(handoff).toEqual({ ok: false, error: "This conversation is closed" });
+
+    const saved = await prisma.conversation.findUniqueOrThrow({ where: { id: conversationId } });
+    expect(saved.status).toBe("closed");
+  });
+});

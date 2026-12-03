@@ -40,6 +40,21 @@ describe("GET /api/conversations", () => {
     const res = await request(app).get("/api/conversations");
     expect(res.status).toBe(401);
   });
+
+  it("rejects a page size over 100 and a page below 1", async () => {
+    for (const query of ["pageSize=101", "page=0"]) {
+      const res = await request(app).get(`/api/conversations?${query}`).set(auth(agentToken));
+      expect(res.status, query).toBe(400);
+    }
+  });
+});
+
+describe("unknown API routes", () => {
+  it("return 404 with a JSON error", async () => {
+    const res = await request(app).get("/api/nope").set(auth(agentToken));
+    expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty("error");
+  });
 });
 
 describe("GET /api/conversations/:id", () => {
