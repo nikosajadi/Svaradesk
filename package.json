@@ -25,6 +25,7 @@
     "lint": "eslint .",
     "db:migrate": "npm run db:migrate -w server",
     "db:seed": "npm run db:seed -w server",
+    "demo:reset": "npm run demo:reset -w server",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {

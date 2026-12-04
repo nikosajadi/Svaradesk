@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import type { MeResponse, StatsResponse } from "@svaradesk/shared";
 import { api, ApiError, getToken } from "@/lib/api";
 
-const PERIODS = [7, 30, 90];
+// Chats are deleted after 60 days, so there is nothing older to show
+const PERIODS = [7, 30, 60];
 
 function formatShare(share: number | null) {
   return share === null ? "–" : `${Math.round(share * 100)}%`;

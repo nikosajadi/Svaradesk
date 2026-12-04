@@ -29,4 +29,7 @@ export const env = {
 
   // Messages one visitor may send per minute
   visitorMessagesPerMinute: Number(process.env.VISITOR_MESSAGES_PER_MINUTE ?? 10),
+
+  // Chats older than this are deleted, for privacy
+  conversationRetentionDays: Number(process.env.CONVERSATION_RETENTION_DAYS ?? 60),
 };
