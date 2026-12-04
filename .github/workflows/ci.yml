@@ -26,13 +26,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # The tests need the built widget, panel and demo sites
+      - name: Build
+        run: npm run build
+
       # Unit and API tests on an in-memory Postgres, no secrets needed
       - name: Tests
         run: npm test
-
-      # The end-to-end test needs the built widget, panel and demo sites
-      - name: Build
-        run: npm run build
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
