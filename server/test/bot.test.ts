@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HANDOFF_ANSWER, keywordBot, NO_MATCH_ANSWER } from "../src/bot/keyword-bot.js";
+import { GREETING_ANSWER, HANDOFF_ANSWER, keywordBot, NO_MATCH_ANSWER } from "../src/bot/keyword-bot.js";
 import { demoTenants } from "../src/seed/demo-data.js";
 
 const brisvikFaq = demoTenants[0].faq;
@@ -25,6 +25,20 @@ describe("keyword bot", () => {
 
   it("hands over when nothing matches", () => {
     expect(keywordBot.answer("Do you sell bicycles?", liyanFaq)).toEqual({ answer: NO_MATCH_ANSWER, handoff: true });
+  });
+
+  it("answers a plain greeting itself and keeps the chat with the bot", () => {
+    for (const hello of ["Hello", "hi!", "Hej", "Hallå", "Good morning", "hey there"]) {
+      expect(keywordBot.answer(hello, liyanFaq)).toEqual({ answer: GREETING_ANSWER, handoff: false });
+    }
+  });
+
+  it("treats a greeting with a question as a question", () => {
+    expect(keywordBot.answer("Hi, how long does delivery take?", brisvikFaq).answer).toContain("2-4 working days");
+    expect(keywordBot.answer("Hello, do you sell bicycles?", liyanFaq)).toEqual({
+      answer: NO_MATCH_ANSWER,
+      handoff: true,
+    });
   });
 
   it("hands over when the tenant has no FAQ", () => {
