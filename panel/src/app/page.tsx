@@ -30,25 +30,47 @@ export default function InboxPage() {
     return <p className="p-6 text-sm text-slate-600">Loading…</p>;
   }
 
+  const { operator, tenant } = agent.me;
+
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-screen flex-col bg-slate-100">
       {/* Top bar */}
-      <header className="flex items-center justify-between bg-slate-800 px-4 py-2 text-white">
-        <h1 className="font-semibold">{agent.me.tenant.name} support</h1>
-        <div className="flex items-center gap-3 text-sm">
-          {agent.me.operator.role === "admin" && (
+      <header className="flex items-center justify-between bg-slate-900 px-5 py-3 text-white shadow">
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 font-bold ring-1 ring-white/20"
+            aria-hidden="true"
+          >
+            {tenant.name.charAt(0)}
+          </span>
+          <div>
+            <h1 className="font-semibold leading-tight">{tenant.name} support</h1>
+            <p className="text-xs text-slate-300">Operator panel</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          {operator.role === "admin" && (
             <Link
               href="/stats"
-              className="rounded px-2 py-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+              className="rounded-lg px-3 py-1.5 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
             >
               Stats
             </Link>
           )}
-          <span>{agent.me.operator.name}</span>
+          <span className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5">
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-xs font-semibold"
+              aria-hidden="true"
+            >
+              {operator.name.charAt(0)}
+            </span>
+            {operator.name}
+            <span className="rounded bg-white/15 px-1.5 text-[11px] uppercase tracking-wide">{operator.role}</span>
+          </span>
           <button
             type="button"
             onClick={logout}
-            className="rounded px-2 py-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+            className="rounded-lg px-3 py-1.5 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
           >
             Log out
           </button>
@@ -65,9 +87,10 @@ export default function InboxPage() {
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      {/* Two framed cards: the lists on the left, the open chat on the right */}
+      <div className="flex min-h-0 flex-1 gap-4 p-4">
         <Sidebar
-          myId={agent.me.operator.id}
+          myId={operator.id}
           queue={agent.queue}
           mine={agent.mine}
           online={agent.online}
@@ -75,10 +98,10 @@ export default function InboxPage() {
           onSelect={agent.select}
           onClaim={claim}
         />
-        <main className="flex min-w-0 flex-1 flex-col bg-white">
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
           {agent.selectedId ? (
             <ChatPane
-              myId={agent.me.operator.id}
+              myId={operator.id}
               conversation={agent.current}
               messages={agent.messages}
               visitorTyping={agent.visitorTyping}
@@ -90,7 +113,14 @@ export default function InboxPage() {
               onRead={agent.markRead}
             />
           ) : (
-            <p className="m-auto text-sm text-slate-500">Pick a chat from the queue or from your chats.</p>
+            <div className="m-auto flex flex-col items-center gap-3 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
+                  <path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.8 10-8.5S17.5 3 12 3z" />
+                </svg>
+              </span>
+              <p className="text-sm text-slate-500">Pick a chat from the queue or from your chats.</p>
+            </div>
           )}
         </main>
       </div>

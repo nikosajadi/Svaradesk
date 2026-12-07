@@ -82,13 +82,21 @@ export function ChatPane(props: Props) {
   return (
     <>
       {/* Chat header */}
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2">
-        <div>
-          <h2 className="font-semibold">Visitor #{conversation.id.slice(-6)}</h2>
-          <p className="text-xs text-slate-500">
-            {statusText[conversation.status]}
-            {conversation.status === "assigned" && (isMine ? " to you" : " to another operator")}
-          </p>
+      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700"
+            aria-hidden="true"
+          >
+            V
+          </span>
+          <div>
+            <h2 className="font-semibold">Visitor #{conversation.id.slice(-6)}</h2>
+            <p className="text-xs text-slate-500">
+              {statusText[conversation.status]}
+              {conversation.status === "assigned" && (isMine ? " to you" : " to another operator")}
+            </p>
+          </div>
         </div>
         {conversation.status === "waiting" && (
           <button
@@ -111,7 +119,7 @@ export function ChatPane(props: Props) {
       </div>
 
       {/* Messages */}
-      <ol role="log" aria-live="polite" aria-label="Messages" className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+      <ol role="log" aria-live="polite" aria-label="Messages" className="flex flex-1 flex-col gap-3 overflow-y-auto bg-slate-50 p-5">
         {messages.map((m) => (
           <Bubble key={m.id} message={m} />
         ))}
@@ -175,7 +183,7 @@ function Bubble({ message }: { message: Message }) {
   const fromVisitor = message.sender === "visitor";
   const who = fromVisitor ? "Visitor" : message.sender === "bot" ? "Bot" : "Operator";
   const colors = fromVisitor
-    ? "bg-slate-100 text-slate-900"
+    ? "bg-white text-slate-900 ring-1 ring-slate-200"
     : message.sender === "bot"
       ? "bg-sky-50 text-slate-900"
       : "bg-slate-800 text-white";
