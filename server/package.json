@@ -6,11 +6,11 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "prisma generate && tsc -p tsconfig.json",
+    "build": "prisma generate --no-hints && tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
-    "test": "prisma generate && vitest run",
-    "prisma:generate": "prisma generate",
+    "typecheck": "prisma generate --no-hints && tsc -p tsconfig.json --noEmit",
+    "test": "prisma generate --no-hints && vitest run",
+    "prisma:generate": "prisma generate --no-hints",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "demo:reset": "tsx prisma/reset-demo.ts"
