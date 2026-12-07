@@ -2,7 +2,13 @@ export function Footer() {
   return (
     <footer className="bg-white">
       <div className="tiles" aria-hidden="true" />
-      <p className="mx-auto max-w-4xl px-4 py-5 text-center text-sm text-stone-600">Demo café — fictional business</p>
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-stone-600">
+        <p>Demo café — fictional business</p>
+        {/* The operator panel is outside this site, so a plain link without the basePath */}
+        <a href="/panel/login/" className="hover:text-brand hover:underline">
+          Staff login
+        </a>
+      </div>
     </footer>
   );
 }

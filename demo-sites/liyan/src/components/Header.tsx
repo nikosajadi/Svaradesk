@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoMark } from "@/components/Icons";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/menu/", label: "Menu" },
   { href: "/hours/", label: "Opening hours" },
+  { href: "/membership/", label: "Membership" },
 ];
 
 export function Header() {
@@ -16,7 +18,8 @@ export function Header() {
   return (
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-        <Link href="/" className="font-serif text-2xl font-bold text-brand">
+        <Link href="/" className="flex items-center gap-2.5 font-serif text-2xl font-bold text-brand">
+          <LogoMark />
           Kafé Liyan
         </Link>
         <nav aria-label="Main">
