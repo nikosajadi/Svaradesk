@@ -34,11 +34,20 @@ export const agentsRoom = (tenantId: string) => `agents:${tenantId}`;
 
 // DTOs
 
-type DbMessage = Omit<Message, "createdAt"> & { createdAt: Date };
+type DbMessage = Omit<Message, "createdAt" | "link"> & {
+  createdAt: Date;
+  linkLabel: string | null;
+  linkUrl: string | null;
+};
 type DbConversation = Omit<Conversation, "createdAt" | "closedAt"> & { createdAt: Date; closedAt: Date | null };
 
-export function messageDto(m: DbMessage): Message {
-  return { ...m, createdAt: m.createdAt.toISOString() };
+// The two link columns become one link object, left out when there is none
+export function messageDto({ linkLabel, linkUrl, ...m }: DbMessage): Message {
+  return {
+    ...m,
+    ...(linkLabel && linkUrl && { link: { label: linkLabel, url: linkUrl } }),
+    createdAt: m.createdAt.toISOString(),
+  };
 }
 
 export function conversationDto(c: DbConversation): Conversation {

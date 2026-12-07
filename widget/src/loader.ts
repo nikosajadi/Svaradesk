@@ -65,7 +65,8 @@
   const panel = root.querySelector<HTMLDivElement>(".panel")!;
   const iframe = root.querySelector<HTMLIFrameElement>("iframe")!;
   const bubble = root.querySelector<HTMLButtonElement>(".bubble")!;
-  iframe.src = `${origin}/widget/frame.html?key=${encodeURIComponent(key)}`;
+  // The chat gets the site's origin too, so links to the site can open in the same tab
+  iframe.src = `${origin}/widget/frame.html?key=${encodeURIComponent(key)}&site=${encodeURIComponent(location.origin)}`;
 
   // Open and close
   let open = false;

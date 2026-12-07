@@ -192,6 +192,17 @@ function Bubble({ message }: { message: Message }) {
     <li className={`flex flex-col ${fromVisitor ? "items-start" : "items-end"}`}>
       <span className="mb-0.5 text-xs text-slate-500">{who}</span>
       <p className={`max-w-[75%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${colors}`}>{message.text}</p>
+      {/* The link the bot sent with its answer */}
+      {message.link && (
+        <a
+          href={message.link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-0.5 text-xs text-sky-800 underline underline-offset-2 hover:no-underline"
+        >
+          Link sent: {message.link.label}
+        </a>
+      )}
       {message.sender === "operator" && <Ticks status={message.status} />}
     </li>
   );

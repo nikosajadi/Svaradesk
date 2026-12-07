@@ -9,7 +9,7 @@ import {
   type VisitorServerToClient,
 } from "@svaradesk/shared";
 import { matchHandoffRule, rulesFor, SENSITIVE_ANSWER } from "../bot/handoff-rules.js";
-import { keywordBot } from "../bot/keyword-bot.js";
+import { intentBot } from "../bot/intents/index.js";
 import type { Bot, BotReply } from "../bot/types.js";
 import { HISTORY_LENGTH } from "../bot/ai/ai-bot.js";
 import { prisma } from "../db.js";
@@ -28,7 +28,7 @@ type VisitorSocket = Socket<VisitorClientToServer, VisitorServerToClient, Record
 
 export function registerVisitorNamespace(
   hub: Hub,
-  bot: Bot = keywordBot,
+  bot: Bot = intentBot,
   limiter: RateLimiter = createRateLimiter(env.visitorMessagesPerMinute, 60_000),
 ) {
   const nsp = hub.visitor;
@@ -162,6 +162,7 @@ async function answerWithBot(hub: Hub, bot: Bot, { conversationId, tenantId, que
   const tenant = await prisma.tenant.findUniqueOrThrow({
     where: { id: tenantId },
     select: {
+      slug: true,
       knowledge: { select: { question: true, answer: true } },
       handoffRules: { select: { topic: true, phrases: true } },
     },
@@ -180,6 +181,7 @@ async function answerWithBot(hub: Hub, bot: Bot, { conversationId, tenantId, que
       select: { sender: true, text: true },
     });
     reply = await bot.answer(question, tenant.knowledge, {
+      tenant: tenant.slug,
       history: history.reverse(),
       sensitiveTopics: rules.map((r) => r.topic),
     });
@@ -187,7 +189,7 @@ async function answerWithBot(hub: Hub, bot: Bot, { conversationId, tenantId, que
 
   const botMessage = messageDto(
     await prisma.message.create({
-      data: { conversationId, sender: "bot", text: reply.answer },
+      data: { conversationId, sender: "bot", text: reply.answer, linkLabel: reply.link?.label, linkUrl: reply.link?.url },
       select: messageSelect,
     }),
   );

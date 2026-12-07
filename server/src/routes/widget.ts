@@ -5,6 +5,7 @@ import { prisma } from "../db.js";
 import { HttpError, notFound } from "../lib/http.js";
 import { conversationSelect, messageSelect } from "../lib/select.js";
 import { signVisitorToken } from "../lib/visitor-token.js";
+import { messageDto } from "../socket/hub.js";
 
 // Public routes for the chat widget. The tenant is found by its public key.
 export const widgetRouter = Router();
@@ -53,5 +54,9 @@ widgetRouter.get("/widget/conversations/:id/messages", async (req, res) => {
     orderBy: { createdAt: "asc" },
     select: messageSelect,
   });
-  res.json({ items, status: conversation.status, operatorName: conversation.assignedOperator?.name ?? null });
+  res.json({
+    items: items.map(messageDto),
+    status: conversation.status,
+    operatorName: conversation.assignedOperator?.name ?? null,
+  });
 });

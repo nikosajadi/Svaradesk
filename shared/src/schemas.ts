@@ -103,6 +103,8 @@ export const message = z
     conversationId: z.string(),
     sender: messageSender,
     text: z.string(),
+    // Only on some bot answers. The url may be a path on the tenant's own site.
+    link: z.object({ label: z.string(), url: z.string() }).optional(),
     status: messageStatus,
     createdAt: dateTime,
   })

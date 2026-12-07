@@ -26,6 +26,8 @@ export const messageSelect = {
   conversationId: true,
   sender: true,
   text: true,
+  linkLabel: true,
+  linkUrl: true,
   status: true,
   createdAt: true,
 } as const;

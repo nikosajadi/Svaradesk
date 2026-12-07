@@ -113,6 +113,9 @@ model Message {
   conversationId String
   sender         MessageSender
   text           String
+  // A link shown under a bot answer, like "Opening hours"
+  linkLabel      String?
+  linkUrl        String?
   status         MessageStatus @default(sent)
   createdAt      DateTime      @default(now())
 

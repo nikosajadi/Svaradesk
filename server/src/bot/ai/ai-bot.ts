@@ -1,17 +1,18 @@
 import { z } from "zod";
 import { logWarning } from "../../lib/log.js";
-import { keywordBot } from "../keyword-bot.js";
+import { intentBot } from "../intents/index.js";
 import type { Bot, BotReply, HistoryEntry, KnowledgeEntry } from "../types.js";
 import type { ChatTurn, LlmProvider } from "./provider.js";
 
 // The AI bot. It sends the model only three things: a system prompt, the
 // tenant's FAQ (inside the prompt) and the last few chat messages.
-// Anything that goes wrong (error, timeout, bad JSON) falls back to the keyword bot.
+// Anything that goes wrong (error, timeout, bad JSON) falls back to the intent bot.
 
 // What the model must return
 const aiReply = z.object({
   answer: z.string().trim().min(1).max(2000),
   handoff: z.boolean(),
+  link: z.object({ label: z.string().min(1).max(100), url: z.string().min(1).max(500) }).optional(),
 });
 
 // Messages of history sent with each question
@@ -86,7 +87,7 @@ export type AiBotOptions = {
   fallback?: Bot;
 };
 
-export function createAiBot({ provider, timeoutMs, fallback = keywordBot }: AiBotOptions): Bot {
+export function createAiBot({ provider, timeoutMs, fallback = intentBot }: AiBotOptions): Bot {
   return {
     async answer(question, knowledge, context = {}) {
       try {
@@ -95,11 +96,12 @@ export function createAiBot({ provider, timeoutMs, fallback = keywordBot }: AiBo
             system: buildSystemPrompt(knowledge, context.sensitiveTopics ?? []),
             messages: buildMessages(context.history ?? [], question),
             signal,
+            ...(context.tenant && { tenant: context.tenant }),
           }),
         );
         return parseReply(text);
       } catch (err) {
-        logWarning("ai", `${provider.name} failed, using the keyword bot`, err);
+        logWarning("ai", `${provider.name} failed, using the intent bot`, err);
         return fallback.answer(question, knowledge, context);
       }
     },

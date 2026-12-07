@@ -13,6 +13,8 @@ export type CompletionRequest = {
   messages: ChatTurn[];
   // Aborted when the bot gives up waiting
   signal: AbortSignal;
+  // The tenant's slug. Real services don't need it, the mock uses it.
+  tenant?: string;
 };
 
 export interface LlmProvider {

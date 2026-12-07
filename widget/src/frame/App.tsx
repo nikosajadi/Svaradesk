@@ -4,6 +4,30 @@ import { useChat } from "./useChat";
 
 const inIframe = window.parent !== window;
 
+// The site the widget is on, sent by widget.js. Opened directly, it's this server.
+const siteOrigin = originOf(new URLSearchParams(location.search).get("site")) ?? location.origin;
+
+function originOf(url: string | null): string | null {
+  try {
+    return url ? new URL(url).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+// Where a bot link goes. A path like "/menu/" is on the site the widget is on.
+// Links on that site open in the same tab (the whole page, not just the chat),
+// other sites in a new tab. Anything that isn't http(s) is dropped.
+function linkTarget(url: string): { href: string; sameSite: boolean } | null {
+  try {
+    const resolved = new URL(url, siteOrigin);
+    if (resolved.protocol !== "https:" && resolved.protocol !== "http:") return null;
+    return { href: resolved.href, sameSite: resolved.origin === siteOrigin };
+  } catch {
+    return null;
+  }
+}
+
 function closeWidget() {
   window.parent.postMessage({ type: "svaradesk:close" }, "*");
 }
@@ -133,7 +157,15 @@ export function App({ publicKey }: { publicKey: string }) {
       >
         {config && <Bubble sender="bot" name={name} text={config.welcomeText} />}
         {messages.map((m) => (
-          <Bubble key={m.id} sender={m.sender} name={name} operatorName={operatorName} text={m.text} status={m.status} />
+          <Bubble
+            key={m.id}
+            sender={m.sender}
+            name={name}
+            operatorName={operatorName}
+            text={m.text}
+            link={m.link}
+            status={m.status}
+          />
         ))}
         <li ref={listEndRef} aria-hidden="true" />
       </ol>
@@ -154,14 +186,18 @@ export function App({ publicKey }: { publicKey: string }) {
         </p>
       )}
 
-      {/* Only while the bot is answering */}
+      {/* Only while the bot is answering. A clear button, so it's easy to find
+          when the bot can't help. */}
       {status === "bot" && config && (
         <div className="px-3 pt-2">
           <button
             type="button"
             onClick={askForPerson}
-            className="text-xs font-medium text-[var(--brand)] underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand)] px-3 py-1 text-xs font-semibold text-[var(--brand)] hover:bg-[var(--brand)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
           >
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+              <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 4.5V20h14v-1.5C19 16 16 14 12 14z" />
+            </svg>
             Talk to a person
           </button>
         </div>
@@ -203,22 +239,39 @@ type BubbleProps = {
   name: string;
   operatorName?: string | null;
   text: string;
+  link?: Message["link"];
   status?: Message["status"];
 };
 
-function Bubble({ sender, name, operatorName, text, status }: BubbleProps) {
+function Bubble({ sender, name, operatorName, text, link, status }: BubbleProps) {
   const mine = sender === "visitor";
   const who = mine ? "You" : sender === "bot" ? `${name} bot` : (operatorName ?? name);
+  const target = link ? linkTarget(link.url) : null;
   return (
     <li className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-      <p
-        className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
+      <div
+        className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
           mine ? "bg-[var(--brand)] text-white" : "bg-slate-100 text-slate-900"
         }`}
       >
-        <span className="sr-only">{who}: </span>
-        {text}
-      </p>
+        <p className="whitespace-pre-wrap">
+          <span className="sr-only">{who}: </span>
+          {text}
+        </p>
+        {/* A link under the answer, like "Opening hours" */}
+        {link && target && (
+          <a
+            href={target.href}
+            target={target.sameSite ? "_top" : "_blank"}
+            rel={target.sameSite ? undefined : "noopener noreferrer"}
+            className="mt-1.5 inline-flex items-center gap-1 font-medium text-[var(--brand)] underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
+          >
+            {link.label}
+            <span aria-hidden="true">→</span>
+            {!target.sameSite && <span className="sr-only"> (opens in a new tab)</span>}
+          </a>
+        )}
+      </div>
       {mine && status && <Ticks status={status} />}
     </li>
   );

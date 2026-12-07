@@ -4,6 +4,7 @@ import { prisma } from "../db.js";
 import { getAuth, requireAuth } from "../lib/auth.js";
 import { notFound } from "../lib/http.js";
 import { conversationSelect, messageSelect } from "../lib/select.js";
+import { messageDto } from "../socket/hub.js";
 
 // Panel routes. Every query is limited to the tenant in the token.
 export const conversationsRouter = Router();
@@ -54,5 +55,5 @@ conversationsRouter.get("/conversations/:id/messages", async (req, res) => {
     orderBy: { createdAt: "asc" },
     select: messageSelect,
   });
-  res.json({ items });
+  res.json({ items: items.map(messageDto) });
 });

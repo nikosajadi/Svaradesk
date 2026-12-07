@@ -1,10 +1,10 @@
-import { keywordBot } from "../keyword-bot.js";
+import { intentBot } from "../intents/index.js";
 import type { KnowledgeEntry } from "../types.js";
 import type { LlmProvider } from "./provider.js";
 
-// A fake AI for local runs and tests. It reads the FAQ back out of the
-// system prompt and answers with the keyword bot, in the same JSON a real
-// model must return. No network calls.
+// A fake AI for local runs and tests. It answers with the intent bot, in the
+// same JSON a real model must return. Tenants without an intent list get the
+// keyword bot, with the FAQ read back out of the system prompt. No network calls.
 
 function faqFromPrompt(system: string): KnowledgeEntry[] {
   const block = system.match(/<faq>([\s\S]*?)<\/faq>/)?.[1] ?? "";
@@ -17,9 +17,9 @@ function faqFromPrompt(system: string): KnowledgeEntry[] {
 
 export const mockProvider: LlmProvider = {
   name: "mock",
-  async complete({ system, messages }) {
+  async complete({ system, messages, tenant }) {
     const question = messages.at(-1)?.content ?? "";
-    const reply = keywordBot.answer(question, faqFromPrompt(system));
+    const reply = await intentBot.answer(question, faqFromPrompt(system), { tenant });
     return JSON.stringify(reply);
   },
 };
