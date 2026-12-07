@@ -1,4 +1,10 @@
-// Made-up products. The colors draw a simple picture instead of a photo.
+// Made-up products. A product with a photo shows it, the others get a drawing
+// from ProductPicture made with their colors.
+//
+// Photos are free photos from Unsplash, saved in public/products:
+// wool-sweater.jpg  https://unsplash.com/photos/g3AwbdZut70
+// rain-jacket.jpg   https://unsplash.com/photos/85zx4h9BYQc
+// linen-shirt.jpg   https://unsplash.com/photos/S4f4apZd-hA
 
 export type Product = {
   id: string;
@@ -6,12 +12,14 @@ export type Product = {
   category: string;
   price: number;
   colors: string[];
+  // File name in public/products
+  photo?: string;
 };
 
 export const products: Product[] = [
-  { id: "wool-sweater", name: "Fjord wool sweater", category: "Knitwear", price: 899, colors: ["#1f4e79", "#c9b79c"] },
-  { id: "rain-jacket", name: "Harbour rain jacket", category: "Outerwear", price: 1299, colors: ["#d4a017", "#2f3e46"] },
-  { id: "linen-shirt", name: "Linen shirt", category: "Shirts", price: 549, colors: ["#e8e4d9", "#7a9cb8"] },
+  { id: "wool-sweater", name: "Fjord wool sweater", category: "Knitwear", price: 899, colors: ["#1f4e79", "#c9b79c"], photo: "wool-sweater.jpg" },
+  { id: "rain-jacket", name: "Harbour rain jacket", category: "Outerwear", price: 1299, colors: ["#d4a017", "#2f3e46"], photo: "rain-jacket.jpg" },
+  { id: "linen-shirt", name: "Linen shirt", category: "Shirts", price: 549, colors: ["#e8e4d9", "#7a9cb8"], photo: "linen-shirt.jpg" },
   { id: "chinos", name: "Everyday chinos", category: "Trousers", price: 699, colors: ["#b8a07e", "#3d405b"] },
   { id: "beanie", name: "Ribbed beanie", category: "Accessories", price: 249, colors: ["#8d3b3b", "#4a5759"] },
   { id: "parka", name: "Winter parka", category: "Outerwear", price: 2199, colors: ["#344e41", "#1b263b"] },
