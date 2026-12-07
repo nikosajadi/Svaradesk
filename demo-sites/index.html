@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Svaradesk demo</title>
+    <link rel="icon" href="/panel/icon.svg" type="image/svg+xml" />
+    <meta name="description" content="Try Svaradesk: two demo websites with a support chat, and the operator panel that answers it." />
+    <!-- The start page, served at "/". Plain HTML so it needs no build step. -->
+    <style>
+      :root {
+        color-scheme: light;
+        --cream: #fdf6f0;
+        --line: #f0d3bf;
+        --clay: #c0714f;
+        --clay-dark: #a65d3e;
+        --text: #1f2937;
+        --muted: #6b7280;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: var(--text);
+        background: var(--cream);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      main { width: 100%; max-width: 960px; }
+      header { text-align: center; margin-bottom: 36px; }
+      .mark { display: inline-block; width: 56px; height: 56px; }
+      h1 { font-size: 34px; margin: 16px 0 8px; }
+      header p { color: var(--muted); font-size: 17px; margin: 0 auto; max-width: 560px; line-height: 1.5; }
+      .cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+      .card {
+        display: flex; flex-direction: column;
+        background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 24px; text-decoration: none; color: inherit;
+        box-shadow: 0 4px 16px rgb(15 23 42 / 0.05);
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      }
+      .card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgb(15 23 42 / 0.1); border-color: var(--clay); }
+      .card:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+      .icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+      .card h2 { font-size: 20px; margin: 16px 0 6px; }
+      .card p { color: var(--muted); margin: 0 0 18px; line-height: 1.5; flex: 1; }
+      .go { font-weight: 600; color: var(--clay-dark); }
+      .steps {
+        margin-top: 32px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px;
+      }
+      .steps h2 { font-size: 16px; margin: 0 0 10px; }
+      .steps ol { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.7; }
+      footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+      @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img class="mark" src="/panel/icon.svg" alt="" width="56" height="56" />
+        <h1>Svaradesk demo</h1>
+        <p>A support chat for small businesses. A bot answers the common questions, and a person takes over when it can't.</p>
+      </header>
+
+      <div class="cards">
+        <a class="card" href="/demo/liyan/">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="44" height="44">
+              <circle cx="20" cy="20" r="19" fill="#5b7f3a" />
+              <g fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round">
+                <path d="M9.5 9.5 V14 M12 9.5 V14 M14.5 9.5 V14" />
+                <path d="M9.5 14 Q9.5 17 12 17 Q14.5 17 14.5 14" />
+                <path d="M12 17 V31" stroke-width="2" />
+              </g>
+              <path d="M21 9 Q19.5 11 21 13 M25 9 Q23.5 11 25 13" fill="none" stroke="#dfe8cf" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M17 16 H29 L28 25 Q27.6 28 24.5 28 H21.5 Q18.4 28 18 25 Z" fill="#fffaf0" />
+              <path d="M28.8 18 Q32.5 18 32 21.5 Q31.5 24.5 28.2 24" fill="none" stroke="#fffaf0" stroke-width="1.8" />
+              <path d="M16 30.5 H30" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>Kafé Liyan</h2>
+          <p>A small café. Ask the chat about opening hours, the menu or booking a table.</p>
+          <span class="go">Open the café site →</span>
+        </a>
+        <a class="card" href="/demo/brisvik/">
+          <img class="icon" src="/demo/brisvik/icon.svg" alt="" width="44" height="44" />
+          <h2>Brisvik</h2>
+          <p>A clothing store. Ask the chat about sizes, shipping or returns.</p>
+          <span class="go">Open the store site →</span>
+        </a>
+        <a class="card" href="/panel/login/">
+          <img class="icon" src="/panel/icon.svg" alt="" width="44" height="44" />
+          <h2>Operator panel</h2>
+          <p>Where the staff answer the chats the bot hands over. Needs an email and password.</p>
+          <span class="go">Log in →</span>
+        </a>
+      </div>
+
+      <section class="steps" aria-labelledby="try">
+        <h2 id="try">Try it in one minute</h2>
+        <ol>
+          <li>Open a demo site and ask the chat something, like "Where is my order?".</li>
+          <li>Press "Talk to a person", or ask something the bot hands over.</li>
+          <li>Log in to the operator panel in another tab, claim the chat and reply.</li>
+        </ol>
+      </section>
+
+      <footer>Demo only. The businesses are made up.</footer>
+    </main>
+  </body>
+</html>

@@ -88,6 +88,13 @@ export function createApp() {
   // Demo sites
   app.use("/demo/:site", demoSites());
 
+  // Start page with links to the demo sites and the panel. It lives next to
+  // the demo sites, so it has no business names in server code.
+  app.get("/", (_req, res, next) => {
+    if (!existsSync(`${demoSitesDir}index.html`)) return next();
+    res.sendFile("index.html", { root: demoSitesDir });
+  });
+
   app.use(errorHandler);
   return app;
 }
