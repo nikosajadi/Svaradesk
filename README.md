@@ -1,17 +1,16 @@
 # Svaradesk
 
-A live chat support platform for many businesses at once: a chat widget for their website, a bot that answers from their FAQ, and a panel where operators take over in real time.
+A live chat support platform for many businesses at once: a chat widget for their website, a bot that answers the common questions, and a panel where operators take over in real time.
 
 ![CI](https://github.com/nikosajadi/Svaradesk/actions/workflows/ci.yml/badge.svg)
 
 ## Demo
 
-A hosted demo is coming soon. Until then it runs locally in a few minutes, see [Run locally](#run-locally). Then open:
+A hosted demo is coming soon. Until then it runs locally in a few minutes, see [Run locally](#run-locally). Then open the start page:
 
-- Clothing store with the chat widget: http://localhost:3000/demo/brisvik/
-- Café with its own widget: http://localhost:3000/demo/liyan/
-- Operator panel: http://localhost:3000/panel/
-- API docs (Swagger): http://localhost:3000/api/docs
+http://localhost:3000/
+
+From there one click takes you to the clothing store, the café or the operator panel. Both sites also have a "Staff login" link in the footer. The API docs are at http://localhost:3000/api/docs.
 
 Both businesses are made up.
 
@@ -29,12 +28,12 @@ They all use the password you set as `SEED_PASSWORD`. Admins also see the stats 
 ### Try it
 
 1. Open the Brisvik shop and click the chat bubble.
-2. Ask "How long does delivery take?". The bot answers from the FAQ.
+2. Ask "Can I return a jacket?". The bot answers and adds a link to the return policy.
 3. Click "Talk to a person".
 4. In another browser window, log in to the panel as Elsa and claim the chat.
 5. Reply. The visitor sees it right away, with typing and read ticks.
 
-At the café, ask about allergies. That question always goes to a person, never to the bot.
+At the café, ask "Are you open on weekends?" or "How do I become a member?". Ask about allergies and the chat always goes to a person, never to the bot.
 
 _Demo GIF coming soon._
 <!-- Record about 20 seconds of the steps above and save it as docs/demo.gif -->
@@ -101,12 +100,23 @@ The bubble lives in a closed shadow root and the chat in an iframe, so the site'
 
 1. The visitor's message goes over Socket.IO and is saved.
 2. Handoff rules run first. Complaints, payment problems and refunds always go to a person, and each business can add its own topics, like food allergies at the café.
-3. Otherwise the bot answers from the business's FAQ. It can use an AI service, and falls back to a keyword matcher if the AI is missing, slow or returns bad data.
+3. Otherwise the bot answers from the business's own list of topics, and can add a link to the right page. It can use an AI service, and falls back to the keyword list if the AI is missing, slow or returns bad data.
 4. If the bot can't help, or the visitor clicks "Talk to a person", the chat moves to the queue. Every operator of that business sees it at once.
 5. An operator claims it. The claim is one atomic database update (`WHERE status = 'waiting'`), so when two operators click at the same moment, exactly one wins.
 6. From then on messages, typing and read ticks go both ways live. After a lost connection, both sides load what they missed over REST.
 
 A chat only moves forward: `bot`, `waiting`, `assigned`, `closed`. The rule is in one place, `server/src/lib/status.ts`.
+
+## How the bot picks an answer
+
+Each business has a list of topics. Each topic has keywords, a reply, and maybe a link or a "send to a person" flag.
+
+- Words are matched whole, so "this" doesn't count as "hi".
+- The topic with the most matching words wins. On a tie, the one higher in the list wins.
+- Case and accents don't matter, so Swedish works too ("Är ni öppna på lördag?").
+- If nothing matches, the bot lists what it can help with and points to "Talk to a person".
+
+A café booking for 8 or more always goes to a person.
 
 ## Tenant isolation
 
@@ -195,7 +205,7 @@ GitHub Actions runs lint, the tests and the end-to-end test on every push and pu
 - `shared` - Zod schemas and types used by server, panel and widget
 - `widget` - `widget.js` and the chat page in the iframe
 - `panel` - operator panel, served at `/panel`
-- `demo-sites` - the two demo sites, served at `/demo/<name>`
+- `demo-sites` - the start page and the two demo sites, served at `/` and `/demo/<name>`
 - `e2e` - the Playwright test
 
 ## Deploy
