@@ -36,12 +36,26 @@
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
       }
       .bubble:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--brand, #333); }
+      /* Hops like a ball while the chat is closed, so visitors notice it.
+         Stops on hover (easier to click) and for people who turned off animations. */
+      .bubble.bounce { animation: hop 2.6s ease-in-out infinite; }
+      .bubble.bounce:hover { animation-play-state: paused; }
+      @keyframes hop {
+        0%, 40%, 100% { transform: translateY(0); }
+        10% { transform: translateY(-16px); }
+        20% { transform: translateY(0) scale(1.06, 0.94); }
+        28% { transform: translateY(-7px); }
+        34% { transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bubble.bounce { animation: none; }
+      }
       svg { width: 28px; height: 28px; }
     </style>
     <div class="panel" hidden>
       <iframe title="Chat with us"></iframe>
     </div>
-    <button class="bubble" type="button" aria-label="Open chat" aria-expanded="false">
+    <button class="bubble bounce" type="button" aria-label="Open chat" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/>
       </svg>
@@ -60,6 +74,8 @@
     panel.hidden = !open;
     bubble.setAttribute("aria-expanded", String(open));
     bubble.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+    // Only bounce while the chat is closed
+    bubble.classList.toggle("bounce", !open);
     iframe.contentWindow?.postMessage({ type: open ? "svaradesk:open" : "svaradesk:close" }, origin);
     if (open) iframe.focus();
     else bubble.focus();
