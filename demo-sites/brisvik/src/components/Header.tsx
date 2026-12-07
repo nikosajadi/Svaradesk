@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoMark } from "./Logo";
 
 const links = [
   { href: "/", label: "Home" },
@@ -16,7 +17,8 @@ export function Header() {
   return (
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-        <Link href="/" className="text-2xl font-bold tracking-tight text-brand">
+        <Link href="/" className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-brand">
+          <LogoMark />
           Brisvik
         </Link>
         <nav aria-label="Main">

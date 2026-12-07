@@ -21,14 +21,27 @@ export default function ShippingReturnsPage() {
             </ul>
           </section>
 
-          <section aria-labelledby="returns">
+          {/* The full return policy. The chat bot links here (#return-policy). */}
+          <section id="return-policy" aria-labelledby="returns" className="scroll-mt-6">
             <h2 id="returns" className="text-xl font-semibold">
-              Returns
+              Return policy
             </h2>
+            <p className="mt-3">Changed your mind? No problem. Here&apos;s how returns work.</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
-              <li>You can return unused items within 30 days.</li>
-              <li>Keep the tags on and use the return slip in the parcel.</li>
+              <li>You can return items within 30 days of delivery.</li>
+              <li>Items must be unused, with the tags still on.</li>
+              <li>Sale items can be returned too.</li>
+              <li>We send the money back to the way you paid, within 5-7 working days after we get the parcel.</li>
             </ul>
+
+            <h3 className="mt-5 font-semibold">How to start a return</h3>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <li>Fill in the return slip that came in your parcel.</li>
+              <li>Pack the items with the slip, in the original bag if you still have it.</li>
+              <li>Drop the parcel off at any PostNord service point.</li>
+              <li>We email you when your refund is on its way.</li>
+            </ol>
+            <p className="mt-3 text-sm text-slate-600">Lost the slip? Write in the chat and we&apos;ll send you a new one.</p>
           </section>
 
           <section aria-labelledby="payment">
