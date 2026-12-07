@@ -18,10 +18,15 @@ test("visitor gets help from the bot, then from an operator", async ({ browser }
   await visitorPage.mouse.click(width - 50, height - 50);
   const chat = visitorPage.frames().find((f) => f.url().includes("/widget/frame.html"))!;
 
-  // The bot answers from the FAQ
+  // The bot answers, with a link to the page about it
   await chat.getByLabel("Type your message").fill("How long does delivery take?");
   await chat.getByRole("button", { name: "Send" }).click();
   await expect(chat.getByText("Orders in Sweden arrive in 2-4 working days.")).toBeVisible();
+  const link = chat.getByRole("link", { name: /Shipping & returns/ });
+  await expect(link).toBeVisible();
+  // Same site, so it opens in the same tab (the whole page, not the chat)
+  await expect(link).toHaveAttribute("target", "_top");
+  await expect(link).toHaveAttribute("href", /\/demo\/brisvik\/shipping-returns\/$/);
 
   // Ask for a person
   await chat.getByRole("button", { name: "Talk to a person" }).click();

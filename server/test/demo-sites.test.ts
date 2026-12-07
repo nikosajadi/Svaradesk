@@ -16,4 +16,13 @@ describe("/demo/:site", () => {
       expect(res.status, path).toBe(404);
     }
   });
+
+  it("serves the start page at /, with links to both sites and the panel", async () => {
+    const res = await request(app).get("/");
+    expect(res.status).toBe(200);
+    expect(res.type).toBe("text/html");
+    for (const link of ['href="/demo/liyan/"', 'href="/demo/brisvik/"', 'href="/panel/login/"']) {
+      expect(res.text).toContain(link);
+    }
+  });
 });
