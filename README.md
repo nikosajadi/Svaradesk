@@ -4,27 +4,27 @@ A live chat support platform for many businesses at once: a chat widget for thei
 
 ![CI](https://github.com/nikosajadi/Svaradesk/actions/workflows/ci.yml/badge.svg)
 
-## Live demo
+## Demo
 
-The demo runs on Render's free plan, so the first page can take up to a minute to load while the server wakes up.
+A hosted demo is coming soon. Until then it runs locally in a few minutes, see [Run locally](#run-locally). Then open:
 
-- Clothing store with the chat widget: https://LIVE-DEMO-URL/demo/brisvik/
-- Café with its own widget: https://LIVE-DEMO-URL/demo/liyan/
-- Operator panel: https://LIVE-DEMO-URL/panel/
-- API docs (Swagger): https://LIVE-DEMO-URL/api/docs
+- Clothing store with the chat widget: http://localhost:3000/demo/brisvik/
+- Café with its own widget: http://localhost:3000/demo/liyan/
+- Operator panel: http://localhost:3000/panel/
+- API docs (Swagger): http://localhost:3000/api/docs
 
 Both businesses are made up.
 
 ### Demo accounts
 
-| Business   | Role  | Email                  | Password       |
-| ---------- | ----- | ---------------------- | -------------- |
-| Brisvik    | admin | elsa@brisvik.example   | DEMO-PASSWORD  |
-| Brisvik    | agent | oskar@brisvik.example  | DEMO-PASSWORD  |
-| Kafé Liyan | admin | maja@kafeliyan.example | DEMO-PASSWORD  |
-| Kafé Liyan | agent | liam@kafeliyan.example | DEMO-PASSWORD  |
+| Business   | Role  | Email                  |
+| ---------- | ----- | ---------------------- |
+| Brisvik    | admin | elsa@brisvik.example   |
+| Brisvik    | agent | oskar@brisvik.example  |
+| Kafé Liyan | admin | maja@kafeliyan.example |
+| Kafé Liyan | agent | liam@kafeliyan.example |
 
-Admins also see the stats page. Each account only ever sees its own business.
+They all use the password you set as `SEED_PASSWORD`. Admins also see the stats page. Each account only ever sees its own business.
 
 ### Try it
 
@@ -79,7 +79,7 @@ flowchart LR
 A business adds the chat with one tag:
 
 ```html
-<script src="https://LIVE-DEMO-URL/widget.js" data-key="pk_brisvik_demo" async></script>
+<script src="https://your-server/widget.js" data-key="pk_brisvik_demo" async></script>
 ```
 
 The bubble lives in a closed shadow root and the chat in an iframe, so the site's CSS can't break it.
@@ -131,7 +131,7 @@ Written with GDPR in mind:
 
 ## API docs
 
-Swagger UI is at `/api/docs` (https://LIVE-DEMO-URL/api/docs), built from the same Zod schemas the routes use. Live chat events go over Socket.IO and are not in Swagger.
+Swagger UI is at `/api/docs`, built from the same Zod schemas the routes use. Live chat events go over Socket.IO and are not in Swagger.
 
 ## Run locally
 
@@ -156,13 +156,7 @@ npm run db:seed
 npm run dev
 ```
 
-Then open:
-
-- http://localhost:3000/demo/brisvik/ and http://localhost:3000/demo/liyan/
-- http://localhost:3000/panel/
-- http://localhost:3000/api/docs
-
-`npm run dev` builds the widget, panel and demo sites once at start, then watches the server code.
+Then open the links in [Demo](#demo). `npm run dev` builds the widget, panel and demo sites once at start, then watches the server code.
 
 ### Reset the demo
 
