@@ -18,9 +18,17 @@ type Props = {
 
 const statusText: Record<Conversation["status"], string> = {
   bot: "With the bot",
-  waiting: "Waiting for an operator",
+  waiting: "Waiting for a person",
   assigned: "Assigned",
   closed: "Closed",
+};
+
+// Colored pill for each status
+const statusColor: Record<Conversation["status"], string> = {
+  bot: "bg-sky-100 text-sky-900",
+  waiting: "bg-amber-100 text-amber-900",
+  assigned: "bg-green-100 text-green-900",
+  closed: "bg-slate-200 text-slate-700",
 };
 
 // Right side: the full chat history, the reply box and the actions
@@ -82,31 +90,22 @@ export function ChatPane(props: Props) {
   return (
     <>
       {/* Chat header */}
-      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+      <div className="flex items-center justify-between border-b border-peach-100 px-5 py-3">
         <div className="flex items-center gap-3">
           <span
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-peach-100 text-sm font-semibold text-peach-700"
             aria-hidden="true"
           >
             V
           </span>
           <div>
             <h2 className="font-semibold">Visitor #{conversation.id.slice(-6)}</h2>
-            <p className="text-xs text-slate-500">
+            <p className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${statusColor[conversation.status]}`}>
               {statusText[conversation.status]}
               {conversation.status === "assigned" && (isMine ? " to you" : " to another operator")}
             </p>
           </div>
         </div>
-        {conversation.status === "waiting" && (
-          <button
-            type="button"
-            onClick={() => props.onClaim(conversation.id)}
-            className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800"
-          >
-            Claim
-          </button>
-        )}
         {isMine && (
           <button
             type="button"
@@ -119,7 +118,7 @@ export function ChatPane(props: Props) {
       </div>
 
       {/* Messages */}
-      <ol role="log" aria-live="polite" aria-label="Messages" className="flex flex-1 flex-col gap-3 overflow-y-auto bg-slate-50 p-5">
+      <ol role="log" aria-live="polite" aria-label="Messages" className="flex flex-1 flex-col gap-3 overflow-y-auto bg-peach-50/40 p-5">
         {messages.map((m) => (
           <Bubble key={m.id} message={m} />
         ))}
@@ -139,41 +138,58 @@ export function ChatPane(props: Props) {
 
       {/* Reply box, only for the operator who has the chat */}
       {isMine ? (
-        <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-200 p-3">
-          <label htmlFor="reply" className="sr-only">
-            Reply to the visitor
+        <form onSubmit={submit} className="border-t border-peach-100 bg-white p-4">
+          <label htmlFor="reply" className="mb-1.5 block text-sm font-semibold text-slate-800">
+            Your reply to the visitor
           </label>
-          <textarea
-            id="reply"
-            rows={2}
-            maxLength={2000}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              props.onTyping();
-            }}
-            onKeyDown={onKey}
-            placeholder="Write a reply…"
-            className="flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-2 focus:outline-slate-700"
-          />
-          <button
-            type="submit"
-            disabled={busy || !text.trim() || !connected}
-            className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800"
-          >
-            Send
-          </button>
+          <div className="flex items-end gap-2">
+            <textarea
+              id="reply"
+              rows={3}
+              maxLength={2000}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                props.onTyping();
+              }}
+              onKeyDown={onKey}
+              placeholder="Write a reply…"
+              className="flex-1 resize-none rounded-lg border-2 border-peach-200 bg-peach-50/30 px-3 py-2 text-sm focus:border-peach-400 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={busy || !text.trim() || !connected}
+              className="flex items-center gap-1.5 rounded-lg bg-peach-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-peach-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach-700"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                <path d="M3 20.5l18-8.5L3 3.5v6.6l12 1.9-12 1.9z" />
+              </svg>
+              Send
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">Enter sends. Shift+Enter makes a new line.</p>
         </form>
       ) : (
-        <p className="border-t border-slate-200 p-3 text-sm text-slate-500">
-          {conversation.status === "waiting"
-            ? "Claim this chat to reply."
-            : conversation.status === "closed"
-              ? "This chat is closed."
-              : conversation.status === "bot"
-                ? "The bot is handling this chat."
-                : "Another operator has this chat."}
-        </p>
+        <div className="flex items-center justify-between gap-3 border-t border-peach-100 bg-peach-50 px-4 py-3 text-sm text-slate-700">
+          <p>
+            {conversation.status === "waiting"
+              ? "This visitor is waiting for a person. Claim the chat to answer."
+              : conversation.status === "closed"
+                ? "This chat is closed."
+                : conversation.status === "bot"
+                  ? "The bot is handling this chat."
+                  : "Another operator has this chat."}
+          </p>
+          {conversation.status === "waiting" && (
+            <button
+              type="button"
+              onClick={() => props.onClaim(conversation.id)}
+              className="shrink-0 rounded-lg bg-peach-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-peach-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach-700"
+            >
+              Claim and answer
+            </button>
+          )}
+        </div>
       )}
     </>
   );
@@ -181,12 +197,12 @@ export function ChatPane(props: Props) {
 
 function Bubble({ message }: { message: Message }) {
   const fromVisitor = message.sender === "visitor";
-  const who = fromVisitor ? "Visitor" : message.sender === "bot" ? "Bot" : "Operator";
+  const who = fromVisitor ? "Visitor" : message.sender === "bot" ? "Bot" : "You / operator";
   const colors = fromVisitor
     ? "bg-white text-slate-900 ring-1 ring-slate-200"
     : message.sender === "bot"
       ? "bg-sky-50 text-slate-900"
-      : "bg-slate-800 text-white";
+      : "bg-peach-600 text-white";
 
   return (
     <li className={`flex flex-col ${fromVisitor ? "items-start" : "items-end"}`}>

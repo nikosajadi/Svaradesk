@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+/* Panel colors: a cream background and a soft terracotta for buttons.
+   Change them here and the whole panel follows. */
+@theme {
+  --color-peach-50: #fdf6f0;
+  --color-peach-100: #f9e9dd;
+  --color-peach-200: #f0d3bf;
+  --color-peach-300: #e4b597;
+  --color-peach-400: #d4936f;
+  --color-peach-600: #c0714f;
+  --color-peach-700: #a65d3e;
+  --color-peach-800: #874a31;
+}
