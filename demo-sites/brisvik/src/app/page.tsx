@@ -6,8 +6,9 @@ import { products } from "@/lib/products";
 export default function HomePage() {
   return (
     <>
-      <section className="bg-brand/90 text-white">
-        <div className="mx-auto max-w-5xl px-4 py-20">
+      {/* Top section: the shop photo, sharp, with a dark fade behind the text */}
+      <section className="hero relative overflow-hidden bg-brand-dark text-white">
+        <div className="relative mx-auto max-w-5xl px-4 py-24 sm:py-32">
           <h1 className="max-w-xl text-4xl font-bold leading-tight sm:text-5xl">Simple clothes for Nordic weather</h1>
           <p className="mt-4 max-w-lg text-lg text-blue-100">
             Warm wool, honest cotton and jackets that keep the rain out. Made to be worn for years.
