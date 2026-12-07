@@ -5,6 +5,19 @@ import type { Bot, BotReply, KnowledgeEntry } from "./types.js";
 
 export const HANDOFF_ANSWER = "Let me get a person to help you. Someone will reply here soon.";
 export const NO_MATCH_ANSWER = "I'm not sure about that one. Let me get a person to help you.";
+export const GREETING_ANSWER = "Hello! How can I help you?";
+
+// A message made only of these words is a greeting, like "Hi!" or "Good morning".
+// A greeting with a question in it, like "Hi, is shipping free?", is not.
+const GREETING_WORDS = new Set([
+  "hi", "hello", "hey", "hej", "hallå", "hola", "yo", "there",
+  "good", "morning", "afternoon", "evening", "day",
+]);
+
+function isGreeting(text: string): boolean {
+  const all = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return all.length > 0 && all.every((w) => GREETING_WORDS.has(w));
+}
 
 // Words that say nothing about the topic
 const STOP_WORDS = new Set([
@@ -50,6 +63,11 @@ function score(questionWords: string[], entry: KnowledgeEntry) {
 
 export const keywordBot: Bot = {
   answer(question: string, knowledge: KnowledgeEntry[]): BotReply {
+    // Answer a plain hello, so it doesn't go to the queue
+    if (isGreeting(question)) {
+      return { answer: GREETING_ANSWER, handoff: false };
+    }
+
     const qWords = words(question);
 
     if (qWords.some((w) => HUMAN_WORDS.includes(w))) {
