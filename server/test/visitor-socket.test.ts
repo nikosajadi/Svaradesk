@@ -5,7 +5,6 @@ import request from "supertest";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { Message, SendAck } from "@svaradesk/shared";
 import { SENSITIVE_ANSWER } from "../src/bot/handoff-rules.js";
-import { NO_MATCH_ANSWER } from "../src/bot/keyword-bot.js";
 import { signVisitorToken } from "../src/lib/visitor-token.js";
 import { createSocketServer } from "../src/socket/index.js";
 import { app, keys, prisma } from "./helpers.js";
@@ -69,7 +68,7 @@ describe("/visitor namespace", () => {
     await expect(connect(token)).rejects.toThrow("unauthorized");
   });
 
-  it("saves the message, acks it and lets the bot answer from the FAQ", async () => {
+  it("saves the message, acks it and lets the bot answer", async () => {
     const chat = await startChat(keys.brisvik);
     const socket = await connect(chat.visitorToken);
     const inbox = collect(socket);
@@ -79,21 +78,35 @@ describe("/visitor namespace", () => {
 
     const [mine, bot] = await inbox.waitFor(2);
     expect(mine).toMatchObject({ sender: "visitor", text: "Is shipping free?" });
-    expect(bot).toMatchObject({ sender: "bot", text: "Shipping is free on orders over 499 SEK." });
+    expect(bot.sender).toBe("bot");
+    expect(bot.text).toContain("Shipping is free over 499 SEK");
 
     const saved = await prisma.message.findMany({ where: { conversationId: chat.conversation.id } });
     expect(saved).toHaveLength(2);
   });
 
-  it("hands over to a human when the bot has no answer", async () => {
+  it("keeps the chat with the bot when it doesn't understand, and points to a person", async () => {
     const chat = await startChat(keys.liyan);
+    const socket = await connect(chat.visitorToken);
+    const inbox = collect(socket);
+
+    await socket.emitWithAck("message:send", { text: "Do you repair laptops?" });
+    const [, bot] = await inbox.waitFor(2);
+    expect(bot.text).toContain('press "Talk to a person"');
+
+    const conversation = await prisma.conversation.findUniqueOrThrow({ where: { id: chat.conversation.id } });
+    expect(conversation.status).toBe("bot");
+  });
+
+  it("hands over to a human when the answer needs one", async () => {
+    const chat = await startChat(keys.brisvik);
     const socket = await connect(chat.visitorToken);
     const inbox = collect(socket);
     const statusEvent = new Promise<{ status: string }>((resolve) => socket.on("conversation:status", resolve));
 
-    await socket.emitWithAck("message:send", { text: "Do you repair laptops?" });
+    await socket.emitWithAck("message:send", { text: "Where is my order?" });
     const [, bot] = await inbox.waitFor(2);
-    expect(bot.text).toBe(NO_MATCH_ANSWER);
+    expect(bot.text).toContain("check your order");
     expect(await statusEvent).toEqual({ status: "waiting", operatorName: null });
 
     const conversation = await prisma.conversation.findUniqueOrThrow({ where: { id: chat.conversation.id } });
