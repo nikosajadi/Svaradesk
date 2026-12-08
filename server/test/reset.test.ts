@@ -1,5 +1,6 @@
+import bcrypt from "bcryptjs";
 import { describe, expect, it } from "vitest";
-import { demoTenants } from "../src/seed/demo-data.js";
+import { demoTenants, seedDemoData } from "../src/seed/demo-data.js";
 import { resetDemoData } from "../src/seed/reset.js";
 import { TEST_PASSWORD } from "./global-setup.js";
 import { login, prisma, users } from "./helpers.js";
@@ -35,5 +36,15 @@ describe("demo reset", () => {
 
     // Demo operators can still log in
     await expect(login(users.brisvikAdmin)).resolves.toBeTruthy();
+  });
+
+  it("gives each demo operator their own password", async () => {
+    await seedDemoData(prisma);
+    for (const op of demoTenants.flatMap((t) => t.operators)) {
+      const { passwordHash } = await prisma.operator.findUniqueOrThrow({ where: { email: op.email } });
+      expect(await bcrypt.compare(op.password, passwordHash)).toBe(true);
+    }
+    // Back to the test password for the other tests
+    await seedDemoData(prisma, TEST_PASSWORD);
   });
 });

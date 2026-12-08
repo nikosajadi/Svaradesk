@@ -8,8 +8,6 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../server/src/generated/prisma/client.js";
 import { seedDemoData } from "../server/src/seed/demo-data.js";
 
-export const E2E_PASSWORD = "e2e-password-123";
-
 // Database: run every migration, then seed
 const db = await PGlite.create();
 const dir = fileURLToPath(new URL("../server/prisma/migrations/", import.meta.url));
@@ -26,7 +24,8 @@ await pg.start();
 const url = `postgresql://postgres:postgres@${pg.getServerConn()}/postgres?sslmode=disable`;
 
 const seeder = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
-await seedDemoData(seeder, E2E_PASSWORD);
+// Same passwords as the real demo, listed in the README
+await seedDemoData(seeder);
 await seeder.$disconnect();
 
 // Server: the keyword bot only, so the answers are known

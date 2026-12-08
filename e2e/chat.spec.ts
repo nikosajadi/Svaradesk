@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Seed password from e2e/server.ts. Importing that file would start a server.
-const PASSWORD = "e2e-password-123";
+// Elsa's demo password, the same one the README lists
+const PASSWORD = "Elsa@Brisvik";
 
 // The whole support flow: visitor asks, bot answers, visitor asks for a
 // person, an operator claims the chat and replies, the visitor sees it.
