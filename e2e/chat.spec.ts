@@ -36,7 +36,7 @@ test("visitor gets help from the bot, then from an operator", async ({ browser }
   const operatorPage = await (await browser.newContext()).newPage();
   await operatorPage.goto("/panel/login/");
   await operatorPage.getByLabel("Email").fill("elsa@brisvik.example");
-  await operatorPage.getByLabel("Password").fill(PASSWORD);
+  await operatorPage.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await operatorPage.getByRole("button", { name: "Log in" }).click();
   await operatorPage.getByRole("button", { name: /^Claim chat with visitor/ }).click();
 
