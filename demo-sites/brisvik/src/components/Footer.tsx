@@ -19,7 +19,7 @@ export function Footer() {
             </li>
             <li>
               {/* The operator panel is outside this site, so a plain link without the basePath */}
-              <a href="/panel/login/" className="hover:text-brand hover:underline">
+              <a href="/panel/login/?demo=brisvik" className="hover:text-brand hover:underline">
                 Staff login
               </a>
             </li>

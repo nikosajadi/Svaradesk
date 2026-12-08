@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Logo } from "@/components/Logo";
 import { api, ApiError, setToken } from "@/lib/api";
+import { demoAccounts, demoBusinesses } from "@/lib/demo-accounts";
 
 // Login page
 export default function LoginPage() {
@@ -12,6 +13,28 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  // From the demo links: null = not a demo link, "" = all businesses, or one business
+  const [demo, setDemo] = useState<string | null>(null);
+
+  // Read ?demo after the first render, the page is a static export.
+  // Kept for the tab, so the box is still there after logging out.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("demo")) sessionStorage.setItem("svaradesk-demo", params.get("demo") ?? "");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDemo(sessionStorage.getItem("svaradesk-demo"));
+  }, []);
+
+  const businessName = demo ? demoBusinesses[demo] : undefined;
+  const accounts = demo === null ? [] : demoAccounts.filter((a) => !businessName || a.business === demo);
+
+  // Fill the form with a demo account
+  function pick(email: string, password: string) {
+    setEmail(email);
+    setPassword(password);
+    setError(null);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -22,7 +45,9 @@ export default function LoginPage() {
       setToken(token);
       router.replace("/");
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401 ? "Wrong email or password." : "Could not log in. Try again.");
+      setError(
+        err instanceof ApiError && err.status === 401 ? "Wrong email or password." : "Could not log in. Try again.",
+      );
       setBusy(false);
     }
   }
@@ -30,8 +55,14 @@ export default function LoginPage() {
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
       {/* Soft shapes in the background */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-peach-200/50 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-peach-300/40 blur-3xl" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-peach-200/50 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-peach-300/40 blur-3xl"
+        aria-hidden="true"
+      />
 
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-peach-200 md:grid-cols-2">
         {/* Left: what the panel is for, with a small sample chat. Hidden on phones. */}
@@ -50,7 +81,9 @@ export default function LoginPage() {
 
           {/* Sample chat, only for show */}
           <div className="space-y-2 text-sm" aria-hidden="true">
-            <p className="w-fit max-w-[80%] rounded-2xl rounded-bl-sm bg-white/90 px-3 py-2 text-slate-800">Where is my order?</p>
+            <p className="w-fit max-w-[80%] rounded-2xl rounded-bl-sm bg-white/90 px-3 py-2 text-slate-800">
+              Where is my order?
+            </p>
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-white/20 px-3 py-2">
               Let me get a person to check it.
             </p>
@@ -64,6 +97,9 @@ export default function LoginPage() {
         <form onSubmit={submit} className="space-y-5 p-8 sm:p-10">
           <div>
             <Logo className="mb-4 h-10 w-10 md:hidden" />
+            {businessName && (
+              <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-peach-700">{businessName} staff</p>
+            )}
             <h1 className="text-2xl font-semibold">Welcome back</h1>
             <p className="mt-1 text-sm text-slate-500">Log in to the operator panel to answer your visitors.</p>
           </div>
@@ -88,15 +124,41 @@ export default function LoginPage() {
             <label htmlFor="password" className="block text-sm font-medium">
               Password
             </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border-2 border-peach-200 px-3 py-2.5 text-sm focus:border-peach-400 focus:outline-none"
-            />
+            {/* The eye button shows or hides what was typed */}
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg border-2 border-peach-200 py-2.5 pl-3 pr-11 text-sm focus:border-peach-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-peach-700 focus-visible:outline-2 focus-visible:outline-peach-700"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {showPassword && <path d="M4 4l16 16" />}
+                </svg>
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -112,6 +174,39 @@ export default function LoginPage() {
           >
             {busy ? "Logging in…" : "Log in"}
           </button>
+
+          {/* Demo only: one click fills in a test account */}
+          {accounts.length > 0 && (
+            <section
+              aria-labelledby="demo-title"
+              className="rounded-xl border border-dashed border-peach-300 bg-peach-50 p-4"
+            >
+              <h2 id="demo-title" className="text-sm font-semibold text-slate-800">
+                Demo accounts
+              </h2>
+              <p className="mb-3 text-xs text-slate-500">
+                Click one to fill in the email and password, then press Log in.
+              </p>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {accounts.map((a) => (
+                  <li key={a.email}>
+                    <button
+                      type="button"
+                      onClick={() => pick(a.email, a.password)}
+                      className="w-full rounded-lg border border-peach-200 bg-white px-3 py-2 text-left text-sm hover:border-peach-400 focus-visible:outline-2 focus-visible:outline-peach-700"
+                    >
+                      <span className="font-semibold">{a.name}</span>{" "}
+                      <span className="text-xs text-slate-500">
+                        · {a.role}
+                        {!businessName && `, ${demoBusinesses[a.business]}`}
+                      </span>
+                      <span className="block truncate text-xs text-slate-500">{a.email}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* The start page is outside the panel, so a plain link */}
           <p className="text-center text-xs text-slate-400">

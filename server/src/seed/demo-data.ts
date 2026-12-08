@@ -9,7 +9,9 @@ type DemoTenant = {
   publicKey: string;
   color: string;
   welcomeText: string;
-  operators: { email: string; name: string; role: "agent" | "admin" }[];
+  // Each demo operator has their own password. They are public on purpose:
+  // the README lists them so anyone can log in and try the demo.
+  operators: { email: string; name: string; role: "agent" | "admin"; password: string }[];
   faq: { question: string; answer: string }[];
   // Extra topics that always go to a person, on top of the rules for every tenant
   handoffRules: { topic: string; phrases: string[] }[];
@@ -23,8 +25,8 @@ export const demoTenants: DemoTenant[] = [
     color: "#1f4e79",
     welcomeText: "Hi! Welcome to Brisvik. How can we help you today?",
     operators: [
-      { email: "elsa@brisvik.example", name: "Elsa Lind", role: "admin" },
-      { email: "oskar@brisvik.example", name: "Oskar Berg", role: "agent" },
+      { email: "elsa@brisvik.example", name: "Elsa Lind", role: "admin", password: "Elsa@Brisvik" },
+      { email: "oskar@brisvik.example", name: "Oskar Berg", role: "agent", password: "Oskar@Brisvik" },
     ],
     faq: [
       { question: "How long does delivery take?", answer: "Orders in Sweden arrive in 2-4 working days." },
@@ -42,8 +44,8 @@ export const demoTenants: DemoTenant[] = [
     color: "#5b7f3a",
     welcomeText: "Hej! Welcome to Kafé Liyan. Ask us anything.",
     operators: [
-      { email: "maja@kafeliyan.example", name: "Maja Holm", role: "admin" },
-      { email: "liam@kafeliyan.example", name: "Liam Ek", role: "agent" },
+      { email: "maja@kafeliyan.example", name: "Maja Holm", role: "admin", password: "Maja@KafeLiyan" },
+      { email: "liam@kafeliyan.example", name: "Liam Ek", role: "agent", password: "Liam@KafeLiyan" },
     ],
     faq: [
       { question: "What are your opening hours?", answer: "Monday to Friday 7-18, weekends 9-17." },
@@ -61,9 +63,8 @@ export const demoTenants: DemoTenant[] = [
   },
 ];
 
-export async function seedDemoData(prisma: PrismaClient, password: string) {
-  const passwordHash = await bcrypt.hash(password, 10);
-
+// Tests can pass one password for everyone. Without it each operator gets their own.
+export async function seedDemoData(prisma: PrismaClient, passwordForAll?: string) {
   for (const t of demoTenants) {
     const tenant = await prisma.tenant.upsert({
       where: { slug: t.slug },
@@ -71,7 +72,8 @@ export async function seedDemoData(prisma: PrismaClient, password: string) {
       create: { slug: t.slug, name: t.name, publicKey: t.publicKey, color: t.color, welcomeText: t.welcomeText },
     });
 
-    for (const op of t.operators) {
+    for (const { password, ...op } of t.operators) {
+      const passwordHash = await bcrypt.hash(passwordForAll ?? password, 10);
       await prisma.operator.upsert({
         where: { email: op.email },
         update: { name: op.name, role: op.role, passwordHash, tenantId: tenant.id },

@@ -16,14 +16,14 @@ Both businesses are made up.
 
 ### Demo accounts
 
-| Business   | Role  | Email                  |
-| ---------- | ----- | ---------------------- |
-| Brisvik    | admin | elsa@brisvik.example   |
-| Brisvik    | agent | oskar@brisvik.example  |
-| Kafé Liyan | admin | maja@kafeliyan.example |
-| Kafé Liyan | agent | liam@kafeliyan.example |
+| Business   | Role  | Email                  | Password       |
+| ---------- | ----- | ---------------------- | -------------- |
+| Brisvik    | admin | elsa@brisvik.example   | Elsa@Brisvik   |
+| Brisvik    | agent | oskar@brisvik.example  | Oskar@Brisvik  |
+| Kafé Liyan | admin | maja@kafeliyan.example | Maja@KafeLiyan |
+| Kafé Liyan | agent | liam@kafeliyan.example | Liam@KafeLiyan |
 
-They all use the password you set as `SEED_PASSWORD`. Admins also see the stats page. Each account only ever sees its own business.
+These are demo accounts, so the passwords are public on purpose. Admins also see the stats page. Each account only ever sees its own business.
 
 ### Try it
 
@@ -156,7 +156,6 @@ Fill in `.env`:
 
 - `DATABASE_URL` - your Postgres connection string
 - `JWT_SECRET` - a long random string
-- `SEED_PASSWORD` - password for the demo operators, at least 8 characters
 
 Everything else in `.env.example` is optional.
 
