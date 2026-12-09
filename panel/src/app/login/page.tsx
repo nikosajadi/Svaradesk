@@ -73,7 +73,9 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <h2 className="text-3xl font-semibold leading-tight">Every visitor gets an answer.</h2>
+            <h2 className="text-3xl font-semibold leading-tight">
+              Less waiting for customers. Less repeating for staff.
+            </h2>
             <p className="mt-3 text-peach-100">
               The bot takes the common questions. When it needs a person, the chat comes to you.
             </p>
