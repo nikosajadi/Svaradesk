@@ -69,7 +69,10 @@ export default function LoginPage() {
         <section className="hidden flex-col justify-between bg-gradient-to-br from-peach-600 to-peach-800 p-10 text-white md:flex">
           <div className="flex items-center gap-2.5">
             <Logo className="h-9 w-9 rounded-lg ring-1 ring-white/30" />
-            <span className="text-lg font-semibold">Svaradesk</span>
+            {/* Two colors, like on the start page */}
+            <span className="text-lg font-semibold">
+              Svara<span className="text-peach-200">desk</span>
+            </span>
           </div>
 
           <div>
