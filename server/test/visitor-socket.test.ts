@@ -104,9 +104,9 @@ describe("/visitor namespace", () => {
     const inbox = collect(socket);
     const statusEvent = new Promise<{ status: string }>((resolve) => socket.on("conversation:status", resolve));
 
-    await socket.emitWithAck("message:send", { text: "Where is my order?" });
+    await socket.emitWithAck("message:send", { text: "My jacket arrived damaged" });
     const [, bot] = await inbox.waitFor(2);
-    expect(bot.text).toContain("check your order");
+    expect(bot.text).toContain("get a person");
     expect(await statusEvent).toEqual({ status: "waiting", operatorName: null });
 
     const conversation = await prisma.conversation.findUniqueOrThrow({ where: { id: chat.conversation.id } });

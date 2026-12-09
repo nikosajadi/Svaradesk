@@ -61,10 +61,44 @@ describe("intent matching", () => {
     expect(ask(cafe, "Can I book a table for 2?").reply.handoff).toBe(false);
   });
 
-  it("sends order questions at the store to a person", () => {
+  it("asks for the order number when there is none", () => {
     const { intent, reply } = ask(store, "Where is my order?");
     expect(intent).toBe("order-status");
-    expect(reply.handoff).toBe(true);
+    expect(reply.answer).toContain("What's your order number?");
+    expect(reply.handoff).toBe(false);
+  });
+
+  it("looks up a demo order by its number, also when the number comes alone", () => {
+    // 142 is shipped, 143 delivered, 144 being packed (the status comes from the number)
+    expect(ask(store, "Where is order #142?").reply).toEqual({
+      answer: "Order 142 (Linen shirt) is on its way and should arrive in 1-2 working days.",
+      handoff: false,
+    });
+    const alone = ask(store, "143");
+    expect(alone.intent).toBe("order-status");
+    expect(alone.reply.answer).toContain("Order 143");
+    expect(alone.reply.answer).toContain("was delivered");
+    expect(ask(store, "Var är min beställning 144?").reply.answer).toContain("is being packed");
+  });
+
+  it("sends an order number it can't find to a person", () => {
+    for (const question of ["Where is order 999?", "99"]) {
+      const { reply } = ask(store, question);
+      expect(reply.answer, question).toContain("I can't find order");
+      expect(reply.handoff, question).toBe(true);
+    }
+  });
+
+  it("sends a damaged or wrong item to a person, even when it mentions returns or sizes", () => {
+    for (const question of ["My jacket arrived damaged", "I got the wrong size", "It's torn, can I return it?"]) {
+      const { intent, reply } = ask(store, question);
+      expect(intent, question).toBe("damaged");
+      expect(reply.handoff, question).toBe(true);
+    }
+  });
+
+  it("only treats a bare number as an order at the store", () => {
+    expect(ask(cafe, "142").intent).toBe("fallback");
   });
 
   it("adds a link when the intent has one", () => {
