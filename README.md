@@ -198,6 +198,8 @@ GitHub Actions runs lint, the tests and the end-to-end test on every push and pu
 
 `render.yaml` sets up one free Render web service. Set `DATABASE_URL` in the Render dashboard. Render creates `JWT_SECRET` and runs the migrations during the build. Run `npm run db:seed` once against the real database to add the demo data. To use an AI service, also set `AI_PROVIDER` and `AI_API_KEY` there.
 
+`render.yaml` also sets `DEMO_MODE=true`. The demo passwords are public, so in demo mode nobody can change the settings or the bot's FAQ, and demo chats are deleted after 24 hours without a new message.
+
 ## License
 
 MIT
