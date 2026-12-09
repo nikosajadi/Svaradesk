@@ -40,16 +40,18 @@
 
       /* Top bar */
       .top { display: flex; align-items: center; gap: 10px; margin-bottom: 48px; }
-      .top img { width: 36px; height: 36px; }
-      .top .name { font-weight: 700; font-size: 18px; }
+      .top img { width: 44px; height: 44px; }
+      .top .name { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+      .top .name span, h1 span { color: var(--clay); }
       .top nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
       .top nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
       .top nav a:hover { color: var(--clay-dark); }
 
       /* Hero: text on the left, a sample chat on the right */
-      .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; margin-bottom: 64px; }
+      .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; margin-bottom: 64px; }
       .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--clay); margin: 0 0 12px; }
-      h1 { font-size: 44px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
+      h1 { font-size: 34px; line-height: 1.25; margin: 0; letter-spacing: -0.02em; }
+      h1 span { display: block; } /* each sentence on its own line */
       .lead { color: var(--muted); font-size: 18px; margin: 18px 0 28px; max-width: 480px; }
       .cta {
         display: inline-block; background: var(--clay); color: #fff; text-decoration: none; font-weight: 700;
@@ -132,7 +134,8 @@
       @media (max-width: 820px) {
         .hero, .steps { grid-template-columns: 1fr; }
         .hero { gap: 32px; margin-bottom: 48px; }
-        h1 { font-size: 34px; }
+        /* Small enough that each sentence still fits on one line */
+        h1 { font-size: min(27px, calc((100vw - 48px) / 13.2)); }
         .top { margin-bottom: 32px; }
       }
       @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -146,7 +149,7 @@
     <main>
       <header class="top">
         <img src="/panel/icon.svg" alt="" width="36" height="36" />
-        <span class="name">Svaradesk</span>
+        <span class="name">Svara<span>desk</span></span>
         <nav aria-label="Project links">
           <a href="https://github.com/nikosajadi/Svaradesk">GitHub</a>
           <a href="/api/docs/">API docs</a>
@@ -157,10 +160,10 @@
       <section class="hero">
         <div>
           <p class="eyebrow">Live demo</p>
-          <h1>Less waiting for customers. Less repeating for staff.</h1>
+          <h1>Less waiting for customers. <span>Less repeating for staff.</span></h1>
           <p class="lead">
-            A support chat for small businesses. A bot answers the common questions, and a person takes over when it
-            can't.
+            Live chat for any website. The bot handles what it can, your team handles the rest, and nobody is left
+            waiting.
           </p>
           <a class="cta" href="#try">Try the demo ↓</a>
         </div>
