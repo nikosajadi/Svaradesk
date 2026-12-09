@@ -1,6 +1,6 @@
 # Svaradesk
 
-A live chat support platform for many businesses at once: a chat widget for their website, a bot that answers the common questions, and a panel where operators take over in real time.
+A live chat support platform that many businesses can share: a chat widget for any website, a bot that handles what it can, and a panel where the team takes over in real time.
 
 ![CI](https://github.com/nikosajadi/Svaradesk/actions/workflows/ci.yml/badge.svg)
 
@@ -10,7 +10,7 @@ A hosted demo is coming soon. Until then it runs locally in a few minutes, see [
 
 http://localhost:3000/
 
-From there one click takes you to the clothing store, the café or the operator panel. Both sites also have a "Staff login" link in the footer. The API docs are at http://localhost:3000/api/docs.
+The start page plays a short sample chat and shows three steps to try it, with sample questions you can copy and the demo logins. From there one click takes you to the clothing store, the café or the operator panel. Both sites also have a "Staff login" link in the footer. The API docs are at http://localhost:3000/api/docs.
 
 Both businesses are made up.
 
@@ -214,3 +214,5 @@ GitHub Actions runs lint, the tests and the end-to-end test on every push and pu
 ## License
 
 MIT
+
+The Plus Jakarta Sans font is under the SIL Open Font License 1.1, see `panel/public/fonts/OFL.txt`.

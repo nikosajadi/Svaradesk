@@ -73,11 +73,12 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <h2 className="text-3xl font-semibold leading-tight">
-              Less waiting for customers. Less repeating for staff.
+            {/* Same headline as the start page, one sentence per line */}
+            <h2 className="text-2xl font-semibold leading-snug">
+              Less waiting for customers. <span className="block text-peach-200">Less repeating for staff.</span>
             </h2>
             <p className="mt-3 text-peach-100">
-              The bot takes the common questions. When it needs a person, the chat comes to you.
+              The bot handles what it can. When a visitor needs a person, the chat comes to you.
             </p>
           </div>
 
