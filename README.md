@@ -6,7 +6,9 @@ A live chat support platform that many businesses can share: a chat widget for a
 
 ## Demo
 
-A hosted demo is coming soon. Until then it runs locally in a few minutes, see [Run locally](#run-locally). Then open the start page:
+Try it live: **https://svaradesk.onrender.com**
+
+It runs on a free plan, so the first visit after a quiet period can take about a minute to wake up. You can also run it locally in a few minutes, see [Run locally](#run-locally), and open:
 
 http://localhost:3000/
 
@@ -117,6 +119,8 @@ Each business has a list of topics. Each topic has keywords, a reply, and maybe 
 - If nothing matches, the bot lists what it can help with and points to "Talk to a person".
 
 A café booking for 8 or more always goes to a person.
+
+Some topics do more than send a fixed reply. At Brisvik the bot looks up orders itself: ask "Where is my order?" and it asks for the number, then tells you if order 142 is packed, on its way or delivered (demo orders are 100 to 200). An unknown number, or something like "My jacket arrived damaged", goes to a person.
 
 ## Tenant isolation
 

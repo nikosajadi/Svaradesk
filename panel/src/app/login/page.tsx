@@ -88,13 +88,13 @@ export default function LoginPage() {
           {/* Sample chat, only for show */}
           <div className="space-y-2 text-sm" aria-hidden="true">
             <p className="w-fit max-w-[80%] rounded-2xl rounded-bl-sm bg-white/90 px-3 py-2 text-slate-800">
-              Where is my order?
+              My jacket arrived damaged
             </p>
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-white/20 px-3 py-2">
-              Let me get a person to check it.
+              Sorry! Let me get a person.
             </p>
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-peach-50 px-3 py-2 text-peach-800">
-              Hi, I&apos;m Elsa. It ships tomorrow!
+              Hi, I&apos;m Elsa. A new one ships today!
             </p>
           </div>
         </section>

@@ -15,6 +15,11 @@ export type Intent = {
   topic?: string;
   // A case inside the intent that needs another answer, like a big group booking
   special?: { test: (text: string) => boolean; reply: string; handoff: boolean };
+  // Catches what keywords can't, like a message that is only an order number.
+  // Gets the normalized text and counts as one hit.
+  matches?: (text: string) => boolean;
+  // Builds the answer from the question instead of the fixed reply, like looking up an order
+  answer?: (question: string) => BotReply;
 };
 
 // Lowercase, no accents, single spaces, a space at both ends.
@@ -29,7 +34,8 @@ export function normalize(text: string): string {
 }
 
 function hits(text: string, intent: Intent): number {
-  return intent.keywords.filter((k) => text.includes(normalize(k))).length;
+  const keywordHits = intent.keywords.filter((k) => text.includes(normalize(k))).length;
+  return keywordHits + (intent.matches?.(text) ? 1 : 0);
 }
 
 // The intent with the most keyword hits. On a tie the one higher in the list wins.
@@ -71,6 +77,7 @@ export function replyFromIntents(question: string, intents: Intent[]): { intent:
   if (intent.special?.test(question)) {
     return { intent: intent.id, reply: { answer: intent.special.reply, handoff: intent.special.handoff } };
   }
+  if (intent.answer) return { intent: intent.id, reply: intent.answer(question) };
   return {
     intent: intent.id,
     reply: { answer: intent.reply, handoff: intent.handoff ?? false, ...(intent.link && { link: intent.link }) },

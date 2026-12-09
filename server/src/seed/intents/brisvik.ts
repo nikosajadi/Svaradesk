@@ -1,4 +1,5 @@
 import type { Intent } from "../../bot/intents/match.js";
+import { orderReply } from "../orders.js";
 
 // Brisvik, the demo clothing store. Facts match the store's own site.
 // Order matters: on a tie the intent higher up wins.
@@ -7,16 +8,34 @@ const site = "/demo/brisvik";
 
 export const brisvikIntents: Intent[] = [
   {
-    // A person has to look the order up
+    // The bot looks the order up itself (demo orders 100 to 200, see seed/orders.ts).
+    // Without a number it asks for one. An unknown number goes to a person.
     id: "order-status",
     keywords: [
       "order", "my order", "order number", "where is my order", "track", "tracking", "parcel", "package",
       "not arrived", "hasn't arrived", "late",
       "beställning", "min beställning", "ordernummer", "spåra", "paket",
     ],
-    reply: "Let me get a person to check your order. Have your order number ready, someone will reply here soon.",
-    handoff: true,
+    // A message that is only a number, the answer to "What's your order number?"
+    matches: (text) => /^ #?\d+ $/.test(text),
+    reply: "Sure, I can check that. What's your order number?",
+    answer: orderReply,
     topic: "your order",
+  },
+  {
+    // Something went wrong with what arrived. A person sorts these out.
+    // Above returns and sizes, so "wrong size" or "damaged, can I return it?" lands here.
+    id: "damaged",
+    keywords: [
+      "damaged", "broken", "torn", "ripped", "hole", "faulty", "defect", "defective", "stain", "stained",
+      "wrong item", "wrong size", "wrong colour", "wrong color", "missing", "complaint", "complain",
+      "trasig", "skadad", "fel vara", "fel storlek", "saknas", "reklamation", "reklamera",
+    ],
+    reply:
+      "I'm sorry about that! Let me get a person to sort it out. " +
+      "A photo of the item helps, someone will reply here soon.",
+    handoff: true,
+    topic: "a damaged or wrong item",
   },
   {
     id: "returns",
