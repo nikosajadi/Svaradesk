@@ -8,37 +8,20 @@ A live chat support platform that many businesses can share: a chat widget for a
 
 Try it live: **https://svaradesk.onrender.com**
 
-It runs on a free plan, so the first visit after a quiet period can take about a minute to wake up. You can also run it locally in a few minutes, see [Run locally](#run-locally), and open:
+![A customer asks for help and Elsa answers live in the panel](docs/demo.gif)
 
-http://localhost:3000/
-
-The start page plays a short sample chat and shows three steps to try it, with sample questions you can copy and the demo logins. From there one click takes you to the clothing store, the café or the operator panel. Both sites also have a "Staff login" link in the footer. The API docs are at http://localhost:3000/api/docs.
-
-Both businesses are made up.
-
-### Demo accounts
-
-| Business   | Role  | Email                  | Password       |
-| ---------- | ----- | ---------------------- | -------------- |
-| Brisvik    | admin | elsa@brisvik.example   | Elsa@Brisvik   |
-| Brisvik    | agent | oskar@brisvik.example  | Oskar@Brisvik  |
-| Kafé Liyan | admin | maja@kafeliyan.example | Maja@KafeLiyan |
-| Kafé Liyan | agent | liam@kafeliyan.example | Liam@KafeLiyan |
-
-These are demo accounts, so the passwords are public on purpose. Admins also see the stats page. Each account only ever sees its own business.
+It runs on a free plan, so the first visit can take about a minute to wake up. The start page shows how to try it in three steps, and the login page has one-click demo accounts. Both businesses are made up.
 
 ### Try it
 
 1. Open the Brisvik shop and click the chat bubble.
-2. Ask "Can I return a jacket?". The bot answers and adds a link to the return policy.
-3. Click "Talk to a person".
-4. In another browser window, log in to the panel as Elsa and claim the chat.
-5. Reply. The visitor sees it right away, with typing and read ticks.
+2. Ask "Can I return a jacket?" or "Where is my order?". The bot answers by itself.
+3. Write "My jacket arrived damaged". The chat goes to a person.
+4. In another window, log in to the panel as Elsa, claim the chat and reply. The visitor sees it right away.
 
-At the café, ask "Are you open on weekends?" or "How do I become a member?". Ask about allergies and the chat always goes to a person, never to the bot.
+At the café, ask about weekend hours or membership. Allergy questions always go to a person.
 
-_Demo GIF coming soon._
-<!-- Record about 20 seconds of the steps above and save it as docs/demo.gif -->
+To run it on your own machine, see [Run locally](#run-locally).
 
 ## How it fits together
 
