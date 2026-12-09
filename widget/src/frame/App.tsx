@@ -66,10 +66,11 @@ export function App({ publicKey }: { publicKey: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Keep the newest message in view
+  // Keep the newest message in view. Also when the chat opens, since a hidden
+  // chat can't scroll and messages may have come in while it was closed.
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, otherTyping]);
+  }, [messages.length, otherTyping, open]);
 
   // Mark bot and operator messages as read while the chat is open
   useEffect(() => {
