@@ -2,12 +2,14 @@ import { Router } from "express";
 import { idParams, knowledgeBody } from "@svaradesk/shared";
 import { prisma } from "../db.js";
 import { getAuth, requireAdmin, requireAuth } from "../lib/auth.js";
+import { blockInDemo } from "../lib/demo.js";
 import { notFound } from "../lib/http.js";
 import { knowledgeSelect } from "../lib/select.js";
 
-// FAQ items for the bot. Admins only.
+// FAQ items for the bot. Admins only. In demo mode they can read but not change them.
 export const knowledgeRouter = Router();
 knowledgeRouter.use("/knowledge", requireAuth, requireAdmin);
+knowledgeRouter.use("/knowledge", (req, res, next) => (req.method === "GET" ? next() : blockInDemo(req, res, next)));
 
 knowledgeRouter.get("/knowledge", async (req, res) => {
   const { tenantId } = getAuth(req);

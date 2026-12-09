@@ -32,4 +32,9 @@ export const env = {
 
   // Chats older than this are deleted, for privacy
   conversationRetentionDays: Number(process.env.CONVERSATION_RETENTION_DAYS ?? 60),
+
+  // Public online demo: settings and the FAQ can't be changed, and demo
+  // chats are deleted after this many hours without a new message
+  demoMode: process.env.DEMO_MODE === "true",
+  demoChatHours: Number(process.env.DEMO_CHAT_HOURS ?? 24),
 };

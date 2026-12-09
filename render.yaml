@@ -19,3 +19,6 @@ services:
       # Render makes a random value once and keeps it
       - key: JWT_SECRET
         generateValue: true
+      # Public demo: settings and the FAQ are read-only, quiet demo chats are deleted
+      - key: DEMO_MODE
+        value: "true"
